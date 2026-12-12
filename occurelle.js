@@ -30,6 +30,9 @@ $$('a[data-btn]').forEach(a=>{const b=document.createElement('button');
   if(!b.getAttribute('type'))b.type='button';b.classList.remove('w-inline-block');
   while(a.firstChild)b.appendChild(a.firstChild);a.replaceWith(b)});
 
+/* Webflow's default placeholder never shows */
+$$('input[placeholder="Example text"],textarea[placeholder="Example text"]').forEach(i=>i.removeAttribute('placeholder'));
+
 /* ---------- header ---------- */
 const hd=$('#hd');let lastY=0;
 function hdState(){if(!hd)return;const y=scrollY,hero=$('.hero'),top=hero?hero.offsetHeight-100:$('.ed-hero')?60:-1;
