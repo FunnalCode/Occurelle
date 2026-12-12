@@ -1143,7 +1143,7 @@ html[data-theme=evening] .tgl svg{transform:rotate(180deg)}
 @media (max-width:1080px){
   .jfeat{grid-template-columns:1fr}
   .jstart{grid-template-columns:1fr;gap:20px}
-  .art-g{grid-template-columns:1fr;max-width:760px}
+  .art-g{grid-template-columns:minmax(0,1fr);max-width:760px}.art-g .prose{width:100%;max-width:100%;min-width:0;overflow-wrap:anywhere}
   .art-g .prose{grid-column:1}
   .toc{display:none}
   .invite{position:static;order:-1}
@@ -1542,3 +1542,17 @@ html[data-theme=evening].vt-dusk::view-transition-old(root){animation-name:occDu
 .band.ed-pts-band{padding-top:40px}.band.pt0{padding-top:0}.lbl.champ{color:var(--champ)}.ar.flip{transform:scaleX(-1)}
 .ed-arr button .ar{width:22px}
 .wf-design-mode #sSrc [data-shoot]{display:inline-block;width:140px;margin:0 8px 8px 0}.wf-design-mode #sSrc img{width:100%}
+
+/* audit fixes, 12 Dec */
+[hidden]{display:none!important}
+.way-k{display:flex;gap:12px;align-items:baseline;font:400 11px/1 var(--text);letter-spacing:.22em;text-transform:uppercase;color:var(--mute)}
+.way-k .way-n{font:italic 400 15px/1 var(--disp);letter-spacing:0;color:var(--oxt)}
+.way-p .ar{width:22px;height:10px;transition:transform .5s var(--ease)}
+.way:hover .way-p .ar{transform:translateX(6px)}
+.q-h1{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.inv-foot p.prog{margin:0}
+.ef-top .ef-step{margin:0;font:inherit;letter-spacing:inherit;color:inherit}
+.q-err{margin:22px 0 0;color:var(--oxt);font-size:14.5px;line-height:1.55}.q-err a{color:inherit}
+.efun .q-err{color:#e7b3a8}
+.q-alt{margin:26px 0 0;font-size:14px;color:var(--mute)}.q-alt a{color:inherit}
+button:disabled{cursor:default;opacity:.65}
