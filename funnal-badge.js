@@ -82,7 +82,7 @@
       }, { threshold: 0.6 });
       io.observe(a);
     } else { play(); }
-    a.addEventListener("mouseenter", play);
+    if (window.matchMedia && matchMedia("(hover: hover) and (pointer: fine)").matches) a.addEventListener("mouseenter", play);
     a.addEventListener("focus", play);
   }
 

@@ -1556,3 +1556,8 @@ html[data-theme=evening].vt-dusk::view-transition-old(root){animation-name:occDu
 .efun .q-err{color:#e7b3a8}
 .q-alt{margin:26px 0 0;font-size:14px;color:var(--mute)}.q-alt a{color:inherit}
 button:disabled{cursor:default;opacity:.65}
+/* phone fixes, 12 Dec evening */
+.menu{z-index:100}
+body:has(.menu.open) .fab{transform:translate(-50%,160%)!important}
+@media(max-width:1080px){.art2{padding-top:112px}}
+html[data-wf-domain$=".webflow.io"] .ft-bot{padding-bottom:56px}
