@@ -1532,3 +1532,13 @@ html[data-theme=evening].vt-dusk::view-transition-old(root){animation-name:occDu
 .jhb-in .jhb-seal{width:64px;height:64px}
 .ahb img.seal-i{width:56px;height:56px;transform:rotate(-8deg)}
 #keepGrid .w-dyn-items{display:contents}#keepGrid .w-dyn-list{display:contents}
+
+/* enquiry and editorial forms inside Webflow form wrappers */
+.qvenue{margin-top:20px}.rec-l{margin-bottom:8px}.rec-reset{margin-top:14px}.done-cta{margin-top:24px}
+.qz-data{display:none!important}
+.qcard>form,.efun>form{display:block!important;margin:0}
+.qcard .w-form-done,.qcard .w-form-fail,.efun .w-form-done,.efun .w-form-fail{display:none!important}
+.q-fail{color:var(--oxt);font-size:14px}
+.band.ed-pts-band{padding-top:40px}.band.pt0{padding-top:0}.lbl.champ{color:var(--champ)}.ar.flip{transform:scaleX(-1)}
+.ed-arr button .ar{width:22px}
+.wf-design-mode #sSrc [data-shoot]{display:inline-block;width:140px;margin:0 8px 8px 0}.wf-design-mode #sSrc img{width:100%}

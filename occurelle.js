@@ -176,6 +176,153 @@ const fillCard=c=>{if(c.dataset.slug)c.href='/journal/'+c.dataset.slug;const cat
   addEventListener('scroll',()=>requestAnimationFrame(()=>{if(!r||!art)return;const b=art.getBoundingClientRect(),p=Math.min(1,Math.max(0,(innerHeight*.35-b.top)/b.height));r.classList.toggle('on',p>0&&p<1);r.firstElementChild.style.transform=`scaleX(${p})`;
     let cur=null;hs.forEach(h=>{if(h.getBoundingClientRect().top<innerHeight*.4)cur=h.id});$$('#toc button').forEach(x=>x.classList.toggle('on',x.dataset.to===cur))}),{passive:true})})();
 
+/* ---------- enquiry questionnaire: answers sent through the page's Webflow form ---------- */
+(function(){const qs=$('#qsteps');if(!qs)return;
+const AR='<span class="ar"></span>',SEAL=($('.ft-seal,.cv-seal,.inv-seal')||{}).src||'';
+const qWrap=$('#quiz'),qForm=qWrap&&(qWrap.tagName==='FORM'?qWrap:$('form',qWrap));
+const SV={"full":["Full planning","From £4,000","https://images.unsplash.com/photo-1769812343353-ae6ca1250bc2?w=1100&q=75&auto=format&fit=crop",["Planning timeline and priorities","Venue and supplier sourcing","Budget guidance and tracking","Support with styling and creative direction","Supplier comms and logistics","Final planning and wedding-day coordination"]],"partial":["Partial planning","From £2,000","https://images.unsplash.com/photo-1772404245181-3701c768fe06?w=1100&q=75&auto=format&fit=crop",["Review of everything already booked","Clear priorities for what remains","Support sourcing outstanding suppliers","Support with styling and detail refinement","Final logistics and supplier coordination","Wedding-day coordination"]],"creative":["Creative direction","A bespoke proposal","https://images.unsplash.com/photo-1771099077123-e9795202de0c?w=1100&q=75&auto=format&fit=crop",["Concept and moodboard","Colour palette and styling direction","Tablescape and floral direction","Stationery and signage look and feel","Sourcing and supplier briefing","Overseeing setup and styling on the day"]],"experience":["The Experience","On-the-day coordination, from £1,000","https://images.unsplash.com/photo-1759646827349-bc2ac350d096?w=1100&q=75&auto=format&fit=crop",["A comprehensive handover four weeks before your wedding","Taking over supplier communications and final confirmations","Liaising with your venue to finalise logistics","Creating and circulating your final wedding day timeline","Coordinating setup and styling plans with your suppliers","Your go-to person for last-minute questions and changes"]],"moment":["The Moment","On-the-day coordination, from £1,000","https://cdn.prod.website-files.com/6b1d2feaa271e95835f16b9d/6b1d3dcbed0e3f48fa1e0bd7_occ-robes.webp",["A final handover call one to two weeks before your wedding","Review of your timeline and supplier arrangements","On-the-day coordination, from early morning to first dance","Keeping suppliers and key moments running to schedule","Overseeing your agreed setup and styling","Handling questions, little hiccups and last-minute changes","The Afterglow"]],"destination":["Destination and elopement","A bespoke proposal","https://images.unsplash.com/photo-1722805740313-154262ce758b?w=1100&q=75&auto=format&fit=crop",["Venue and supplier research, shortlisting and communication","Budget guidance and quote comparisons","Guest travel, accommodation and itinerary planning","Styling direction and sourcing","Building your wedding-day schedule"]],"strategy":["Strategy session","£150 for 90 minutes","https://images.unsplash.com/photo-1632610992723-82d7c212f6d7?w=1100&q=75&auto=format&fit=crop",["Pre-session planning questionnaire","90 minute video consultation","Focused review of your priorities","Tailored advice and recommendations","Practical solutions to planning challenges","Clear actions and next steps"]]};
+const MOODS=[["Candlelit and romantic","https://images.unsplash.com/photo-1643066873293-686f7370f9d7?w=1100&q=75&auto=format&fit=crop"],["Old-money classic","https://images.unsplash.com/photo-1775126964671-43b4c1a1c5ce?w=1100&q=75&auto=format&fit=crop"],["Modern editorial","https://cdn.prod.website-files.com/6b1d2feaa271e95835f16b9d/6b1d45257123765f50b15453_occ-bw-window.jpg"],["Long-table feast","https://images.unsplash.com/photo-1772404245181-3701c768fe06?w=1100&q=75&auto=format&fit=crop"],["Garden party","https://image.bridebook.com/weddingsuppliers/planners/cs0X2bB5dX/-WBJEX-2.jpg/fit=contain,w=1000,quality=78"],["Champagne and dancing","https://images.unsplash.com/photo-1759646827349-bc2ac350d096?w=1100&q=75&auto=format&fit=crop"]];
+
+const QD=()=>({type:'',year:'',season:'',date:'',where:'',venue:'',guests:80,gs:0,stage:'',moods:[],pri:[],svc:'',manual:'',name:'',partner:'',email:'',phone:'',heard:'',msg:''});
+const Q=QD();
+const TYPES=[['wedding','A wedding','Here in the UK'],['destination','A destination wedding','Somewhere further afield'],['elopement','An elopement','Just us, or a few favourites'],['unsure','Not sure yet','We just want it to feel like us']];
+const WHERE=[['Yorkshire','Close to home'],['The North','Elsewhere in the North'],['Elsewhere in the UK','From the Highlands to Cornwall'],['Abroad','A city, a coastline, a château'],['Still deciding',"We'll find it together"]];
+const STAGES=[['scratch','Just engaged','Starting from a blank page'],['venue','Venue booked','We need help with the rest'],['most','Most things booked','Take over the final weeks'],['all','Everything is planned','We just want to enjoy the day'],['advice','We need an expert eye','Help with a few specific things']];
+const PRI=['Being present on the day','Staying on budget','Finding the right suppliers','Design and styling','Guest experience','Less admin, more fun','A calm lead up'];
+const AG=['full','partial','experience','moment'];
+const recommend=()=>Q.stage==='advice'?'strategy':(Q.stage==='all'&&Q.pri.includes('Design and styling'))?'creative':(Q.type==='destination'||Q.type==='elopement'||Q.where==='Abroad')?'destination':({scratch:'full',venue:'partial',most:'experience',all:'moment'}[Q.stage]||'partial');
+const _now=new Date(),y0=_now.getFullYear()+(_now.getMonth()>=9?1:0),YEARS=[y0,y0+1,y0+2,(y0+3)+' or later','Not set yet'].map(String);
+const SEASON_END={Spring:5,Summer:8,Autumn:11,Winter:14};
+const seasonPast=(y,se)=>{const n=new Date();return +y===n.getFullYear()&&SEASON_END[se]<n.getMonth()+1};
+const opts=(arr,key)=>`<div class="opts">${arr.map(o=>`<button type="button" class="opt" data-k="${key}" data-v="${esc(o[0])}" aria-pressed="${Q[key]===o[0]}"><b>${esc(o.length>2?o[1]:o[0])}</b>${esc(o.length>2?o[2]:o[1])}</button>`).join('')}</div>`;
+const chips=(arr,key)=>`<div class="chips">${arr.map(y=>`<button type="button" class="chip" data-k="${key}" data-v="${esc(y)}" aria-pressed="${Q[key]===y}">${esc(y)}</button>`).join('')}</div>`;
+function why(r){const p=Q.pri[0]?` You said ${Q.pri[0].toLowerCase()} matters most, and this keeps it protected.`:'';
+  return {full:"You're starting from a blank page, so you'll want someone holding the full picture from day one.",partial:'Your venue is booked, so the foundations are there. Partial planning brings everything else together.',creative:"You've told me the look and feel matters most, so creative direction will make sure every detail tells the same story.",experience:"You've done the hard work. I'll take over supplier communication four weeks out, so the final month is about excitement, not admin.",moment:'Everything is planned. You just need someone you trust to run the day so you can be fully present.',destination:"Planning away from home comes with extra logistics, so I'll create a bespoke proposal around exactly what you need.",strategy:'Sometimes you just need a fresh perspective: 90 focused minutes and a clear list of next steps.'}[r]+p}
+const STEPS=[
+  ()=>`<h2>What are we celebrating?</h2><p class="hint">Choose the one that fits best.</p>${opts(TYPES,'type')}`,
+  ()=>`<h2>When are you thinking?</h2><p class="hint">A rough idea is perfect.</p><span class="sub">Year</span>${chips(YEARS,'year')}<span class="sub">Season</span>${chips(['Spring','Summer','Autumn','Winter'],'season')}<div class="fld qdate"><label for="qDate">Know the exact date? (optional)</label><input id="qDate" type="date" min="${new Date().toISOString().slice(0,10)}" value="${esc(Q.date)}"></div><div class="dnote" id="dnote"></div>`,
+  ()=>`<h2>Where in the world?</h2><p class="hint">Yorkshire is home, but I travel for the right celebration.</p>${opts(WHERE,'where')}<div class="fld qvenue"><label for="qVenue">Venue, if you have one</label><input id="qVenue" value="${esc(Q.venue)}"></div>`,
+  ()=>`<h2>Roughly how many guests?</h2><p class="hint">A ballpark is fine.</p><div class="big"><span id="gNum">${Q.guests}</span><small id="gLbl"></small></div><input type="range" id="qGuests" min="2" max="250" value="${Q.guests}" aria-label="Number of guests"><div class="scale"><span>Just us</span><span>250+</span></div>`,
+  ()=>`<h2>How far along is the planning?</h2><p class="hint">This helps me recommend the right support.</p>${opts(STAGES,'stage')}`,
+  ()=>`<h2>Which feels most like you?</h2><p class="hint">Choose up to two.</p><div class="moods">${MOODS.map(m=>`<button type="button" class="mood" data-mood="${esc(m[0])}" aria-pressed="${Q.moods.includes(m[0])}"><img src="${m[1]}" alt=""><b>${esc(m[0])}</b></button>`).join('')}</div>`,
+  ()=>`<h2>What matters most to you?</h2><p class="hint">Choose up to three.</p><div class="chips">${PRI.map(p=>`<button type="button" class="chip" data-pri="${esc(p)}" aria-pressed="${Q.pri.includes(p)}">${esc(p)}</button>`).join('')}</div>`,
+  ()=>{const rc=recommend(),r=Q.manual||rc,s=SV[r],mine=Q.manual&&Q.manual!==rc;return`<h2>${mine?'Your selection':"Here's how I'd support you"}</h2><p class="hint">${esc(mine?`Lovely choice. We'll talk it through on our call to make sure it's the right fit. My suggestion was ${SV[rc][0].toLowerCase()}.`:why(r))}</p><div class="rec"><div><p class="lbl rec-l">${mine?'Your selection':'Recommended'}</p><h3>${esc(s[0])}</h3><div class="pr">${esc(s[1])}</div><ul>${s[3].slice(0,5).map(l=>`<li>${esc(l)}</li>`).join('')}${AG.includes(r)?'<li>The Afterglow</li>':''}</ul></div><div class="ph"><img src="${s[2]}" alt=""></div></div><span class="sub">Or choose another</span><div class="chips">${Object.keys(SV).map(k=>`<button type="button" class="chip" data-svc="${k}" aria-pressed="${k===r}">${SV[k][0]}</button>`).join('')}</div>${mine?'<button type="button" class="link rec-reset" data-reset-svc>Use my suggestion instead</button>':''}`},
+  ()=>`<h2>And finally, a little about you</h2><p class="hint">I'll be in touch within 72 hours to arrange a complimentary consultation.</p>
+  <div class="two"><div class="fld" id="fName"><label for="qName">Your name</label><input id="qName" autocomplete="name" value="${esc(Q.name)}"><span class="em">Please tell me your name.</span></div><div class="fld"><label for="qPartner">Partner's name</label><input id="qPartner" value="${esc(Q.partner)}"></div></div>
+  <div class="two"><div class="fld" id="fEmail"><label for="qEmail">Email</label><input id="qEmail" type="email" autocomplete="email" value="${esc(Q.email)}"><span class="em">Please enter a valid email address.</span></div><div class="fld"><label for="qPhone">Phone (optional)</label><input id="qPhone" type="tel" autocomplete="tel" value="${esc(Q.phone)}"></div></div>
+  <div class="fld"><label for="qHeard">How did you find me?</label><select id="qHeard"><option value="">Choose one</option>${['Instagram','TikTok','Bridebook','Hitched','Yorkshire Brides','Google','A friend or supplier','Somewhere else'].map(o=>`<option ${Q.heard===o?'selected':''}>${o}</option>`).join('')}</select></div>
+  <div class="fld"><label for="qMsg">Anything else?</label><textarea id="qMsg">${esc(Q.msg)}</textarea></div><p class="pv-note">I'll only use these details to reply to you and plan your wedding. No need to share anything sensitive, such as health details, at this stage. <a href="/privacy-policy">Privacy policy</a></p>`];
+const N=STEPS.length;let step=0,adv=0;
+function dnote(){const n=$('#dnote');if(!n)return;
+  $$('[data-k="season"]',qs).forEach(b=>{const past=!!Q.year&&seasonPast(Q.year,b.dataset.v);b.disabled=past;b.title=past?'This season has passed':'';if(past&&Q.season===b.dataset.v){Q.season='';b.setAttribute('aria-pressed','false')}});
+  if(!Q.year&&!Q.date){n.classList.remove('on');return}
+  let mo=null;const now=new Date();
+  if(Q.date){const d=new Date(Q.date+'T12:00:00');mo=Math.round((d-now)/(864e5*30.44))}
+  else if(/^\d{4}$/.test(Q.year)&&Q.season){mo=(+Q.year-now.getFullYear())*12+({Spring:4,Summer:7,Autumn:10,Winter:12}[Q.season])-(now.getMonth()+1)}
+  if(Q.year==='Not set yet'&&!Q.date)n.textContent="No date yet? That's fine. Many couples start with a feeling, then find the date.";
+  else if(mo===null)n.textContent=/later/.test(Q.year)?'Plenty of time to plan calmly.':"Add a season or date and I'll tell you roughly how long you have.";
+  else n.textContent=mo<=2?"That's soon. Let's talk quickly.":mo<7?`About ${mo} months away. Tight but very doable.`:mo<13?`About ${mo} months away. A lovely amount of time.`:`About ${mo} months away. Plenty of time to plan calmly.`;
+  n.classList.add('on')}
+function guests(){const g=Q.guests;$('#gNum').textContent=g;$('#gLbl').textContent=g<=12?'just us, nearly':g<=50?'intimate':g<=120?'classic':'grand';$('#qGuests').style.setProperty('--p',((g-2)/248*100)+'%')}
+const whenTxt=()=>Q.date?new Date(Q.date+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'}):[Q.season,Q.year].filter(Boolean).join(' ');
+const BRIEF=[['Celebrating',()=>({wedding:'A wedding',destination:'A destination wedding',elopement:'An elopement',unsure:'Something wonderful'})[Q.type]],['When',whenTxt],['Where',()=>Q.where?(Q.venue?Q.venue+', ':'')+Q.where:''],['Guests',()=>Q.gs?'About '+Q.guests:''],['Stage',()=>(STAGES.find(s=>s[0]===Q.stage)||[])[1]],['Feeling',()=>Q.moods.join(', ')],['Service',()=>step>=7?SV[Q.manual||Q.svc||recommend()][0]:'']];
+function brief(){const L=$('#briefList');if(!L)return;const prev=L.dataset.v?JSON.parse(L.dataset.v):{},now={};
+  L.innerHTML=BRIEF.map(([l,f])=>{const v=f()||'';now[l]=v;return`<div class="r"><dt>${l}</dt><dd class="${v?'':'e'}${v&&v!==prev[l]?' new':''}">${v?esc(v):'<i></i>'}</dd></div>`}).join('');L.dataset.v=JSON.stringify(now);
+  const nm=[Q.name,Q.partner].filter(Boolean).join(' & '),t=$('#briefTitle'),nv=nm||'You & yours';if(t&&t.textContent!==nv){t.textContent=nv;t.classList.remove('new');void t.offsetWidth;t.classList.add('new')}
+  $('#bar').style.width=Math.round(step/N*100)+'%';$('#prog').textContent=step<N?`Step ${step+1} of ${N}`:'Complete'}
+function qScroll(){if(innerWidth>1080)return;const t=qWrap.getBoundingClientRect().top+scrollY-90;if(Math.abs(scrollY-t)>30)scrollTo({top:t,behavior:'smooth'})}
+function show(n,back){step=n;qs.innerHTML=`<div class="qstep ${back?'back':''}">${STEPS[n]()}</div>`;
+  $('#qBack').style.visibility=n?'visible':'hidden';$('#qNext').innerHTML=(n===N-1?'Send my enquiry':'Continue')+' '+AR;
+  if(n===1)dnote();if(n===3)guests();brief();if(n)qScroll()}
+function read(){const v=id=>($('#'+id)||{}).value;if($('#qVenue'))Q.venue=v('qVenue');if($('#qDate'))Q.date=v('qDate');if($('#qGuests'))Q.gs=1;if($('#qName')){Q.name=v('qName');Q.partner=v('qPartner');Q.email=v('qEmail').trim();Q.phone=v('qPhone');Q.heard=v('qHeard');Q.msg=v('qMsg')}}
+function valid(){const need={0:'type',1:'year',2:'where',4:'stage'}[step];
+  if(need&&!Q[need]){const h=$('.hint',qs);h.textContent='Choose an option to continue.';h.style.color='var(--oxt)';return false}
+  if(step===N-1){const okN=!!Q.name.trim(),okE=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(Q.email);$('#fName').classList.toggle('err',!okN);$('#fEmail').classList.toggle('err',!okE);if(!okN||!okE){($('.fld.err input')||{}).focus?.();return false}}
+  return true}
+/* hand the answers to the Webflow form so Rosie receives them as a form submission */
+let sending=false;
+if(qForm)qForm.addEventListener('submit',e=>{if(!sending){e.preventDefault();e.stopImmediatePropagation()}},true);
+const put=(name,val)=>{const el=qForm&&qForm.querySelector(`[name="${name}"]`);if(el)el.value=val||''};
+function send(){if(!qForm)return;const svc=SV[Q.svc]?SV[Q.svc][0]:'';
+  put('Celebrating',BRIEF[0][1]());put('When',whenTxt());put('Where',Q.where);put('Venue',Q.venue);put('Guests',Q.gs?String(Q.guests):'Not given');put('Planning stage',(STAGES.find(s=>s[0]===Q.stage)||[])[1]);
+  put('Feeling',Q.moods.join(', '));put('Priorities',Q.pri.join(', '));put('Service',svc+(Q.manual?' (their choice)':' (suggested)'));put('Name',Q.name);put('Partner',Q.partner);put('Email',Q.email);put('Phone',Q.phone);put('Heard about',Q.heard);put('Message',Q.msg);
+  sending=true;try{qForm.requestSubmit?qForm.requestSubmit():qForm.submit()}finally{sending=false}}
+function finish(){step=N;brief();$('.qz-wrap').classList.add('sealed');
+  qs.innerHTML=`<div class="qstep done"><img class="seal seal-i" src="${SEAL}" alt=""><h2>Thank you, ${esc(Q.name.split(' ')[0])}.</h2><p>Your planning brief is with me. I'll be in touch within 72 hours to arrange a complimentary consultation.</p><p>Can't wait? Book a slot in my diary now.</p><p class="done-cta"><a class="btn" href="https://calendar.app.google/i2aBpuzYPar6i8kU7" target="_blank" rel="noopener">Book a discovery call</a></p><p class="q-fail" hidden>Something went wrong sending your enquiry. Please email <a href="mailto:occurelle@gmail.com">occurelle@gmail.com</a> and I'll pick it up from there.</p><button type="button" class="link" id="qAgain">Start a new enquiry</button></div>`;
+  $('#qnav').style.display='none';send();qScroll()}
+/* if Webflow reports a failure, say so plainly */
+const fail=qForm&&qForm.parentElement&&$('.w-form-fail',qForm.parentElement);if(fail)new MutationObserver(()=>{if(getComputedStyle(fail).display!=='none'){const m=$('.q-fail',qs);if(m)m.hidden=false}}).observe(fail,{attributes:true,attributeFilter:['style']});
+$('#qNext').addEventListener('click',()=>{clearTimeout(adv);read();if(!valid())return;if(step<N-1)show(step+1);else{Q.svc=Q.manual||recommend();finish()}});
+$('#qBack').addEventListener('click',()=>{clearTimeout(adv);read();if(step>0)show(step-1,true)});
+qs.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();$('#qNext').click()}});
+qs.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.k){Q[b.dataset.k]=b.dataset.v;$$(`[data-k="${b.dataset.k}"]`,qs).forEach(x=>x.setAttribute('aria-pressed',x===b));dnote();brief();
+    if(b.classList.contains('opt')&&step!==2){const at=step;clearTimeout(adv);adv=setTimeout(()=>{if(step===at&&step<N-1)show(step+1)},380)}}
+  if(b.dataset.mood){const m=b.dataset.mood;Q.moods=Q.moods.includes(m)?Q.moods.filter(x=>x!==m):[...Q.moods,m].slice(-2);$$('.mood',qs).forEach(x=>x.setAttribute('aria-pressed',Q.moods.includes(x.dataset.mood)));brief()}
+  if(b.dataset.pri){const m=b.dataset.pri;Q.pri=Q.pri.includes(m)?Q.pri.filter(x=>x!==m):[...Q.pri,m].slice(-3);$$('[data-pri]',qs).forEach(x=>x.setAttribute('aria-pressed',Q.pri.includes(x.dataset.pri)))}
+  if(b.dataset.svc){Q.manual=b.dataset.svc===recommend()?'':b.dataset.svc;show(7)}
+  if(b.hasAttribute('data-reset-svc')){Q.manual='';show(7)}});
+qs.addEventListener('input',e=>{if(e.target.id==='qGuests'){Q.guests=+e.target.value;Q.gs=1;guests();brief()}});
+document.addEventListener('click',e=>{if(!e.target.closest('#qAgain'))return;Object.assign(Q,QD());$('.qz-wrap').classList.remove('sealed');$('#qnav').style.display='';$('#briefList').dataset.v='';show(0);qScroll()});
+show(0)})();
+
+/* ---------- Occurelle Editorial: shoots from the CMS, collaboration form sent through Webflow ---------- */
+(function(){const tr=$('#shoots');if(!tr)return;
+const AR='<span class="ar"></span>';
+const okEmail=v=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
+const toD=s=>{const d=new Date(s);return isNaN(d)?null:d};
+const fmt=x=>({day:x.toLocaleDateString('en-GB',{day:'2-digit'}),mon:x.toLocaleDateString('en-GB',{month:'long'}),wd:x.toLocaleDateString('en-GB',{weekday:'long'}),full:x.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'})});
+const STK={'Places available':'open','Few places left':'few','Fully booked':'full'};
+const t0=new Date();t0.setHours(0,0,0,0);
+const upcoming=$$('[data-shoot]',$('#sSrc')||document).map(el=>{const d=toD(el.dataset.date),left=el.dataset.left===''||el.dataset.left==null?null:+el.dataset.left;
+  return{d,venue:el.dataset.venue||'',place:el.dataset.place||'',label:el.dataset.status||'Places available',status:STK[el.dataset.status]||'open',places:isNaN(left)?null:left,img:($('img',el)||{}).src||''}})
+  .filter(s=>s.d&&s.d>=t0).sort((a,b)=>a.d-b.d);
+const isFull=s=>s.status==='full'||s.places===0;
+const daysTo=d=>Math.max(0,Math.round((d-new Date())/864e5));
+tr.innerHTML=upcoming.map((s,i)=>{const f=fmt(s.d),full=isFull(s),pl=s.places!=null?(s.places?`${s.places} place${s.places>1?'s':''} left`:'Fully booked'):s.label;
+  return`<article class="shc rv" style="--i:${i}"><div class="ph"><img src="${esc(s.img)}" alt="" loading="lazy" draggable="false"><span class="sh-cd"><b>${daysTo(s.d)}</b>days to go</span></div>
+  <div class="sh-b"><div class="sh-d"><b>${f.day}</b><span>${f.mon}<br>${f.wd}</span></div><h3>${esc(s.venue)}</h3><p class="pl">${esc(s.place)}</p>
+  <div class="sh-f"><span class="st ${full?'full':s.status}"><i></i>${esc(pl)}</span><button type="button" class="link" data-book="${i}">${full?'Join the waitlist':'Book your place'}</button></div></div></article>`}).join('')||'<p class="wrap">New dates coming soon.</p>';
+$$('.rv',tr).forEach(x=>io.observe(x));
+const cards=$$('.shc',tr),step=d=>{const w=cards[0]?cards[0].offsetWidth+24:400;tr.scrollBy({left:d*w,behavior:'smooth'})};
+($('#sPrev')||{}).onclick=()=>step(-1);($('#sNext')||{}).onclick=()=>step(1);
+let down=false,sx=0,sl=0,mv=0;tr.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.button)return;down=true;mv=0;sx=e.clientX;sl=tr.scrollLeft});
+addEventListener('pointermove',e=>{if(!down)return;mv=Math.max(mv,Math.abs(e.clientX-sx));if(mv<7)return;tr.classList.add('drag');tr.scrollLeft=sl-(e.clientX-sx)});addEventListener('pointerup',()=>{if(down){down=false;tr.classList.remove('drag')}});
+tr.addEventListener('click',e=>{if(mv>6){e.preventDefault();e.stopPropagation();mv=0}},true);
+/* collaboration funnel */
+const body=$('#eBody'),form=$('#collab');if(!body||!form)return;
+const ROLES=[['Photographer',1],['Videographer',1],['Content creator',1],['Florist'],['Stylist or prop hire'],['Hair and make-up'],['Bridal designer or boutique'],['Stationery'],['Cake and desserts'],['Venue'],['Something else']];
+const E={role:'',shoot:'',ig:'',web:'',name:'',biz:'',email:'',msg:''};let es=0;
+const shootLabel=s=>`${fmt(s.d).day} ${fmt(s.d).mon}, ${s.venue}${isFull(s)?' (waitlist)':''}`;
+const creative=()=>!!(ROLES.find(r=>r[0]===E.role)||[])[1];
+const ESTEPS=[
+  ()=>`<h2>What do you <em>do?</em></h2><p class="hint">Photographers and content creators book a place. Everyone else, let's collaborate.</p><div class="chips">${ROLES.map(r=>`<button type="button" class="chip" data-e="role" data-v="${esc(r[0])}" aria-pressed="${E.role===r[0]}">${esc(r[0])}</button>`).join('')}</div>`,
+  ()=>`<h2>Which <em>shoot?</em></h2><p class="hint">${creative()?'Choose the date you would like to book.':'Choose the one you would love to be part of.'}</p><div class="opts">${upcoming.map(s=>`<button type="button" class="opt" data-e="shoot" data-v="${esc(shootLabel(s))}" aria-pressed="${E.shoot===shootLabel(s)}"><b>${esc(s.venue)}</b>${esc(fmt(s.d).full)}${isFull(s)?' · Fully booked, join the waitlist':''}</button>`).join('')}<button type="button" class="opt" data-e="shoot" data-v="Any future shoot" aria-pressed="${E.shoot==='Any future shoot'}"><b>Any future shoot</b>Keep me in mind for what's next</button></div>`,
+  ()=>`<h2>Where can I see your <em>work?</em></h2><p class="hint">Instagram is perfect. A website too, if you have one.</p><div class="fld"><label for="eIg">Instagram</label><input id="eIg" placeholder="@yourstudio" value="${esc(E.ig)}"></div><div class="fld"><label for="eWeb">Website (optional)</label><input id="eWeb" type="url" placeholder="yourstudio.co.uk" value="${esc(E.web)}"></div>`,
+  ()=>`<h2>And <em>you?</em></h2><p class="hint">I'll reply with the concept and next steps.</p><div class="two"><div class="fld" id="eNameF"><label for="eName">Your name</label><input id="eName" autocomplete="name" value="${esc(E.name)}"><span class="em">Please add your name.</span></div><div class="fld"><label for="eBiz">Business name</label><input id="eBiz" autocomplete="organization" value="${esc(E.biz)}"></div></div><div class="fld" id="eEmailF"><label for="eEmail">Email</label><input id="eEmail" type="email" autocomplete="email" value="${esc(E.email)}"><span class="em">Please enter a valid email address.</span></div><div class="fld"><label for="eMsg">Anything you'd love to bring? (optional)</label><textarea id="eMsg">${esc(E.msg)}</textarea></div><p class="pv-note">I'll use these details to reply and organise the shoot. <a href="/privacy-policy">Privacy policy</a></p>`];
+function eCard(){const rows=[['Role',E.role],['Shoot',E.shoot],['Work',[E.ig,E.web].filter(Boolean).join(' · ')],['Contact',E.email]];const L=$('#eList'),prev=L.dataset.v?JSON.parse(L.dataset.v):{},now={};
+  L.innerHTML=rows.map(([l,v])=>{now[l]=v||'';return`<div class="r"><dt>${l}</dt><dd class="${v?'':'e'}${v&&v!==prev[l]?' new':''}">${v?esc(v):'<i></i>'}</dd></div>`}).join('');L.dataset.v=JSON.stringify(now);
+  $('#eTitle').textContent=E.biz||E.name||'Your studio';$('#eStep').textContent=String(Math.min(es+1,4)).padStart(2,'0')+' / 04';$('#eBar').style.width=(es/4*100)+'%'}
+function eReset(){Object.assign(E,{role:'',shoot:'',ig:'',web:'',name:'',biz:'',email:'',msg:''});$('.ed-collab').classList.remove('sealed');$('#eNav').style.display='';$('.ef-top').style.visibility='';$('#eList').dataset.v=''}
+function eShow(n,back){es=n;body.innerHTML=`<div class="qstep ${back?'back':''}">${ESTEPS[n]()}</div>`;$('#eBack').style.visibility=n?'visible':'hidden';$('#eNext').innerHTML=(n===3?(creative()?'Request my place':'Send'):'Continue')+' '+AR;eCard()}
+function eRead(){const v=id=>($('#'+id)||{}).value;if($('#eIg')){E.ig=v('eIg').trim();E.web=v('eWeb').trim()}if($('#eName')){E.name=v('eName').trim();E.biz=v('eBiz').trim();E.email=v('eEmail').trim();E.msg=v('eMsg')}}
+function eValid(){const need={0:'role',1:'shoot'}[es];if(need&&!E[need]){const h=$('.hint',body);h.textContent='Choose one to continue.';h.style.color='var(--champ)';return false}
+  if(es===3){$('#eNameF').classList.toggle('err',!E.name);$('#eEmailF').classList.toggle('err',!okEmail(E.email));return !!E.name&&okEmail(E.email)}return true}
+let sending=false;form.addEventListener('submit',e=>{if(!sending){e.preventDefault();e.stopImmediatePropagation()}},true);
+const put=(n,v)=>{const el=form.querySelector(`[name="${n}"]`);if(el)el.value=v||''};
+function send(){put('Role',E.role);put('Shoot',E.shoot);put('Instagram',E.ig);put('Website',E.web);put('Name',E.name);put('Business',E.biz);put('Email',E.email);put('Message',E.msg);
+  sending=true;try{form.requestSubmit?form.requestSubmit():form.submit()}finally{sending=false}}
+const fail=form.parentElement&&$('.w-form-fail',form.parentElement);if(fail)new MutationObserver(()=>{if(getComputedStyle(fail).display!=='none'){const m=$('.q-fail',body);if(m)m.hidden=false}}).observe(fail,{attributes:true,attributeFilter:['style']});
+$('#eNext').addEventListener('click',()=>{eRead();if(!eValid())return;if(es<3)eShow(es+1);else{es=4;eCard();$('.ed-collab').classList.add('sealed');
+  body.innerHTML=`<div class="qstep done ef-done"><h2>Thank you, <em>${esc(E.name.split(' ')[0])}</em>.</h2><p>${creative()?`Your place request for ${esc(E.shoot)} is with me. I'll be in touch with the concept, the details and how to confirm your place.`:`I'll be in touch about collaborating on ${E.shoot==='Any future shoot'?'an upcoming shoot':esc(E.shoot)}.`}</p><p class="q-fail" hidden>Something went wrong sending this. Please email <a href="mailto:occurelle@gmail.com">occurelle@gmail.com</a> instead.</p><button type="button" class="link" id="eAgain">Start another request</button></div>`;$('#eNav').style.display='none';$('.ef-top').style.visibility='hidden';send()}});
+document.addEventListener('click',e=>{if(e.target.closest('#eAgain')){eReset();eShow(0)}});
+$('#eBack').addEventListener('click',()=>{eRead();if(es>0)eShow(es-1,true)});
+body.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();$('#eNext').click()}});
+body.addEventListener('click',e=>{const b=e.target.closest('[data-e]');if(!b)return;E[b.dataset.e]=b.dataset.v;$$(`[data-e="${b.dataset.e}"]`,body).forEach(x=>x.setAttribute('aria-pressed',x===b));eCard();setTimeout(()=>{eRead();if(eValid()&&es<3)eShow(es+1)},380)});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-book]');if(!b)return;const s=upcoming[+b.dataset.book];if(es===4)eReset();E.shoot=shootLabel(s);if(!E.role)E.role='Photographer';eShow(0);
+  const el=$('#editorial-collab');if(lenis)lenis.scrollTo(el,{offset:-60});else el.scrollIntoView({behavior:'smooth'})});
+eShow(0)})();
+
 /* ---------- accordions (FAQs) ---------- */
 $$('.acc').forEach(acc=>{$$('.qa',acc).forEach(qa=>{const q=$('.q',qa),an=$('.ans',qa);if(!q||!an)return;q.setAttribute('aria-expanded','false');
   q.addEventListener('click',()=>{const open=!qa.classList.contains('open');
