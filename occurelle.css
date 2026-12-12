@@ -1502,3 +1502,9 @@ img.seal-i{display:block;height:auto}
 
 /* Webflow build: inline styles moved here */
 .ft-ed{text-decoration:none}.ft-ed .btn.ghost{color:var(--paper)}.ft li.ft-cr{margin-top:10px}
+
+/* Webflow Designer canvas: scripts do not run there, so show everything the script would reveal */
+.wf-design-mode .rv,.wf-design-mode .mast-sub,.wf-design-mode .hero-bot,.wf-design-mode .hd.clear .brand,.wf-design-mode .hq:first-child,.wf-design-mode .rev:first-child,.wf-design-mode .notif{opacity:1!important;visibility:visible!important;transform:none!important;animation:none!important}
+.wf-design-mode .im{clip-path:none!important}.wf-design-mode .im img{transform:none!important}
+.wf-design-mode .page{animation:none}
+.wf-design-mode .sig{min-height:80px;outline:1px dashed var(--line)}
