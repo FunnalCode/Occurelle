@@ -58,8 +58,21 @@ function fabState(){if(!fab)return;const hero=$('.hero'),cl=$('.close'),stop=cl?
 /* ---------- Day / Evening ---------- */
 (function(){const mq=matchMedia('(prefers-color-scheme: dark)'),meta=$('meta[name=theme-color]');
   const label=()=>{const ev=H.dataset.theme==='evening';$$('[data-theme-toggle]').forEach(b=>{if(b.classList.contains('tgl-t'))b.textContent=ev?'Day mode':'Evening mode';b.setAttribute('aria-label',ev?'Switch to day mode':'Switch to evening mode')});if(meta)meta.content=ev?'#151112':'#faf8f4'};
-  const set=(t,anim)=>{if(anim){H.classList.add('theme-anim');setTimeout(()=>H.classList.remove('theme-anim'),800)}H.dataset.theme=t;label()};
-  document.addEventListener('click',e=>{const b=e.target.closest('[data-theme-toggle]');if(!b)return;const t=H.dataset.theme==='evening'?'day':'evening';try{localStorage.setItem('occ-theme',t)}catch(_){}set(t,true)});
+  const apply=t=>{H.dataset.theme=t;label()};
+  /* Dusk reveal: the new mode spreads out from the switch with a soft, feathered edge.
+     Falls back to a colour fade where view transitions are unsupported, and to an instant swap for reduced motion. */
+  const set=(t,anim,from)=>{
+    if(!anim||reduceM)return apply(t);
+    if(document.startViewTransition&&window.CSS&&CSS.registerProperty!==undefined){
+      const w=innerWidth,h=innerHeight,r=from?from.getBoundingClientRect():null;
+      const x=r&&r.width?r.left+r.width/2:w/2,y=r&&r.height?r.top+r.height/2:h/2;
+      const f=Math.max(w,h)*.28,R=Math.hypot(Math.max(x,w-x),Math.max(y,h-y))+f;
+      H.style.setProperty('--vx',x+'px');H.style.setProperty('--vy',y+'px');H.style.setProperty('--vf',f+'px');H.style.setProperty('--vR',R+'px');
+      H.classList.add('vt-dusk');
+      const vt=document.startViewTransition(()=>apply(t));
+      vt.finished.finally(()=>H.classList.remove('vt-dusk'));return}
+    H.classList.add('theme-anim');setTimeout(()=>H.classList.remove('theme-anim'),800);apply(t)};
+  document.addEventListener('click',e=>{const b=e.target.closest('[data-theme-toggle]');if(!b)return;const t=H.dataset.theme==='evening'?'day':'evening';try{localStorage.setItem('occ-theme',t)}catch(_){}set(t,true,b)});
   mq.addEventListener&&mq.addEventListener('change',e=>{let s=null;try{s=localStorage.getItem('occ-theme')}catch(_){}if(!s)set(e.matches?'evening':'day',true)});
   label()})();
 

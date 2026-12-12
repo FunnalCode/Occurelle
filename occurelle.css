@@ -1508,3 +1508,16 @@ img.seal-i{display:block;height:auto}
 .wf-design-mode .im{clip-path:none!important}.wf-design-mode .im img{transform:none!important}
 .wf-design-mode .page{animation:none}
 .wf-design-mode .sig{min-height:80px;outline:1px dashed var(--line)}
+
+/* Day / Evening switch: dusk reveal from the switch (view transitions) */
+@property --vr{syntax:'<length>';inherits:true;initial-value:0px}
+html.vt-dusk::view-transition-old(root),html.vt-dusk::view-transition-new(root){animation:none;mix-blend-mode:normal}
+html.vt-dusk::view-transition-old(root){animation:occDuskOldD 1.3s cubic-bezier(.6,0,.2,1) both}
+html.vt-dusk::view-transition-new(root){
+  -webkit-mask-image:radial-gradient(circle at var(--vx) var(--vy),#000 max(0px,calc(var(--vr) - var(--vf))),transparent var(--vr));
+  mask-image:radial-gradient(circle at var(--vx) var(--vy),#000 max(0px,calc(var(--vr) - var(--vf))),transparent var(--vr));
+  animation:occDusk 1.3s cubic-bezier(.6,0,.2,1) both}
+@keyframes occDusk{from{--vr:0px}to{--vr:var(--vR)}}
+@keyframes occDuskOldD{to{filter:brightness(1.04)}}
+html[data-theme=evening].vt-dusk::view-transition-old(root){animation-name:occDuskOldE}
+@keyframes occDuskOldE{to{filter:brightness(.9)}}
