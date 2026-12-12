@@ -130,6 +130,18 @@ $$('[data-count]').forEach(b=>{const n=+b.dataset.count;if(!n)return;b.textConte
   notif.addEventListener('click',()=>{gal.classList.add('open');gal.setAttribute('aria-hidden','false')});
   $('#galX')&&$('#galX').addEventListener('click',()=>{gal.classList.remove('open');gal.setAttribute('aria-hidden','true')})})();
 
+/* ---------- services: timeline, section bar, what's included ---------- */
+(function(){const jr=$('.jrny');if(!jr)return;
+  $$('.jr-axis [data-left]').forEach(s=>s.style.left=s.dataset.left+'%');
+  $$('.jr[data-i]').forEach(r=>r.style.setProperty('--i',r.dataset.i));
+  $$('.jr-bar[data-a]').forEach(b=>{b.style.left=b.dataset.a+'%';b.style.width=(b.dataset.b-b.dataset.a)+'%'});
+  $$('.jr-dot[data-dot]').forEach(d=>d.style.left=d.dataset.dot+'%');
+  const nav=$('#svNav');if(!nav)return;const links=$$('a',nav),secs=$$('.svx[id^="sv-"]'),notes=$('.svnotes');
+  const io2=new IntersectionObserver(es=>{es.forEach(e=>{if(!e.isIntersecting)return;links.forEach(l=>l.classList.toggle('on',l.dataset.id===e.target.id.slice(3)));const on=$('a.on',nav);if(on)nav.firstElementChild.scrollTo({left:on.offsetLeft-20,behavior:'smooth'})})},{rootMargin:'-45% 0px -50% 0px'});secs.forEach(x=>io2.observe(x));
+  const vis=()=>{const r=jr.getBoundingClientRect(),last=notes?notes.getBoundingClientRect().top:Infinity;nav.classList.toggle('on',r.bottom<0&&last>innerHeight*.5);nav.classList.toggle('lift',!!hd&&!hd.classList.contains('hide'))};
+  addEventListener('scroll',()=>requestAnimationFrame(vis),{passive:true});if(hd)new MutationObserver(vis).observe(hd,{attributes:true,attributeFilter:['class']});vis()})();
+$$('.t2-incl').forEach(t=>{const b=$('.t2-sum',t);if(!b)return;b.addEventListener('click',()=>{const o=t.classList.toggle('open');b.setAttribute('aria-expanded',o)})});
+
 /* ---------- accordions (FAQs) ---------- */
 $$('.acc').forEach(acc=>{$$('.qa',acc).forEach(qa=>{const q=$('.q',qa),an=$('.ans',qa);if(!q||!an)return;q.setAttribute('aria-expanded','false');
   q.addEventListener('click',()=>{const open=!qa.classList.contains('open');

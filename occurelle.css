@@ -938,8 +938,7 @@ html[data-theme=evening] .tgl svg{transform:rotate(180deg)}
 .t2-from{margin:8px 0 0;font:400 11px/1.4 var(--text);letter-spacing:.2em;text-transform:uppercase;color:var(--oxt)}
 .t2-for{margin:14px 0 18px;font:italic 400 17px/1.45 var(--disp);color:var(--ink2)}
 .badge{position:absolute;top:-11px;left:24px;padding:6px 12px;border-radius:999px;background:var(--ox);color:var(--paper);font:normal 400 10px/1 var(--text);letter-spacing:.2em;text-transform:uppercase}
-.t2-incl summary{display:none}
-.t2-incl summary::-webkit-details-marker{display:none}
+.t2-incl .t2-sum{display:none}
 .ticks{list-style:none;margin:0;padding:18px 0 0;border-top:1px solid var(--line);display:grid;gap:11px;font-size:14.5px;line-height:1.5;color:var(--ink2)}
 .tiers2.one .ticks{grid-template-columns:1fr 1fr;column-gap:30px}
 .ticks li{display:grid;grid-template-columns:16px 1fr;gap:12px}
@@ -985,8 +984,8 @@ html[data-theme=evening] .tgl svg{transform:rotate(180deg)}
   .tiers2{grid-template-columns:1fr}
   .tiers2.one .ticks{grid-template-columns:1fr}
   .tier2{padding:24px 22px 8px}
-  .t2-incl summary{display:flex;justify-content:space-between;align-items:center;cursor:pointer;list-style:none;padding:14px 0;border-top:1px solid var(--line);font:400 11px/1 var(--text);letter-spacing:.2em;text-transform:uppercase}
-  .t2-incl[open] summary{border-bottom:0}
+  .t2-incl .t2-sum{all:unset;box-sizing:border-box;width:100%;display:flex;justify-content:space-between;align-items:center;cursor:pointer;padding:14px 0;border-top:1px solid var(--line);font:400 11px/1 var(--text);letter-spacing:.2em;text-transform:uppercase;color:var(--ink)}
+  .t2-incl:not(.open) .ticks{display:none}
   .t2-incl .ticks{border-top:0;padding:0 0 18px}
   .t2-for{margin-bottom:10px}
   .wd-h{display:none}
@@ -1521,3 +1520,8 @@ html.vt-dusk::view-transition-new(root){
 @keyframes occDuskOldD{to{filter:brightness(1.04)}}
 html[data-theme=evening].vt-dusk::view-transition-old(root){animation-name:occDuskOldE}
 @keyframes occDuskOldE{to{filter:brightness(.9)}}
+
+/* service tiers and page odds and ends (Webflow build) */
+.t2-incl.open .pm::after{transform:rotate(0)}
+.cr-band{padding-top:40px}.cr-n{font-weight:400}
+.wf-design-mode .jr-bar,.wf-design-mode .jr-dot{transform:none!important}
