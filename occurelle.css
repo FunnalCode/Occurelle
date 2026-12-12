@@ -1523,5 +1523,12 @@ html[data-theme=evening].vt-dusk::view-transition-old(root){animation-name:occDu
 
 /* service tiers and page odds and ends (Webflow build) */
 .t2-incl.open .pm::after{transform:rotate(0)}
-.cr-band{padding-top:40px}.cr-n{font-weight:400}
+.wrap.cr-band{padding-top:40px;padding-left:var(--pad);padding-right:var(--pad)}.cr-n{font-weight:400}
 .wf-design-mode .jr-bar,.wf-design-mode .jr-dot{transform:none!important}
+
+/* journal (Webflow CMS): the source list is read by the script, then hidden */
+.jsrc{display:none}.wf-design-mode .jsrc{display:block}
+.jc .jc-x,.jc .jc-d,.jc .jc-start{display:none}
+.jhb-in .jhb-seal{width:64px;height:64px}
+.ahb img.seal-i{width:56px;height:56px;transform:rotate(-8deg)}
+#keepGrid .w-dyn-items{display:contents}#keepGrid .w-dyn-list{display:contents}

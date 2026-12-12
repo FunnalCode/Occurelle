@@ -142,6 +142,40 @@ $$('[data-count]').forEach(b=>{const n=+b.dataset.count;if(!n)return;b.textConte
   addEventListener('scroll',()=>requestAnimationFrame(vis),{passive:true});if(hd)new MutationObserver(vis).observe(hd,{attributes:true,attributeFilter:['class']});vis()})();
 $$('.t2-incl').forEach(t=>{const b=$('.t2-sum',t);if(!b)return;b.addEventListener('click',()=>{const o=t.classList.toggle('open');b.setAttribute('aria-expanded',o)})});
 
+/* ---------- journal: list page and posts, built from the CMS cards ---------- */
+const fmtDate=d=>{const t=new Date(d);return isNaN(t)?d:t.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})};
+const fillCard=c=>{if(c.dataset.slug)c.href='/journal/'+c.dataset.slug;const cat=$('.jc-cat',c),mn=$('.jc-min',c);if(cat)cat.textContent=c.dataset.cat||'';if(mn)mn.textContent=c.dataset.min||'3';return c};
+(function(){const src=$('#jSrc');if(!src)return;
+  const cards=$$('.jc',src).map(fillCard).map(c=>({el:c,cat:c.dataset.cat||'',start:!!$('.jc-start',c),x:c.dataset.x||'',date:fmtDate(c.dataset.date||''),t:($('.jc-t',c)||{}).textContent||'',img:($('img',c)||{}).src||'',min:c.dataset.min||'3',href:c.href}));
+  if(!cards.length)return;let cat='All';
+  const filt=$('#jFilters'),feat=$('#jFeat'),st=$('#jStart'),grid=$('#jCards');
+  const hb=()=>{const b=document.createElement('button');b.type='button';b.className='jc jhb rv';b.setAttribute('data-pop','');b.innerHTML=`<div class="jhb-in"><img class="seal-i jhb-seal" src="${($('.cl-seal,.ft-seal,.cv-seal')||{}).src||''}" alt=""><small>Free for engaged couples</small><h3>The Wedding <em>Handbook</em></h3><p>A planner's guide to the decisions that matter, in the order they matter.</p><span class="link">Send it to me</span></div>`;return b};
+  const render=()=>{const cats=['All',...new Set(cards.map(c=>c.cat).filter(Boolean))];
+    filt.innerHTML=cats.map(c=>`<button type="button" aria-pressed="${c===cat}" data-c="${esc(c)}">${esc(c)}<sup>${c==='All'?cards.length:cards.filter(x=>x.cat===c).length}</sup></button>`).join('');
+    const list=cards.filter(c=>cat==='All'||c.cat===cat),f=list[0];
+    feat.href=f.href;feat.innerHTML=`<div class="ph"><img src="${f.img}" alt=""></div><div class="jfeat-c"><p class="jk"><b>Latest</b>${esc(f.cat)} &middot; ${esc(f.date)}</p><h2>${esc(f.t)}</h2><p>${esc(f.x)}</p><span class="link">Read the story &middot; ${esc(f.min)} min</span></div>`;
+    const starts=cards.filter(c=>c.start).slice(0,3);
+    if(cat==='All'&&starts.length){st.hidden=false;st.innerHTML=`<div class="js-h"><p class="lbl">Just engaged?</p><h2>Start <em>here</em>.</h2></div><ol>${starts.map((c,i)=>`<li><a href="${c.href}"><b>${String(i+1).padStart(2,'0')}</b><span>${esc(c.t)}</span><span class="ar"></span></a></li>`).join('')}</ol>`}else st.hidden=true;
+    grid.innerHTML='';const rest=list.slice(1).map(c=>c.el);if(cat==='All')rest.splice(Math.min(2,rest.length),0,hb());
+    rest.forEach(e=>{e.classList.remove('in');grid.appendChild(e)});requestAnimationFrame(()=>$$('.rv',grid).forEach((e,i)=>setTimeout(()=>e.classList.add('in'),i*90)))};
+  filt.addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b||b.dataset.c===cat)return;cat=b.dataset.c;grid.classList.add('out');setTimeout(()=>{render();grid.classList.remove('out')},280)});
+  render()})();
+(function(){if(page!=='post')return;const m=$('main[data-page=post]');if(!m)return;
+  const set=(s,v)=>{const e=$(s,m);if(e)e.textContent=v};set('.p-cat',m.dataset.cat||'');set('.p-min',m.dataset.min||'3');set('.p-date',fmtDate(m.dataset.date||''));
+  const keep=$('#keepGrid');if(keep){$$('.jc',keep).map(fillCard).forEach(c=>{if(c.dataset.slug===m.dataset.slug)c.closest('.w-dyn-item,[role=listitem]')?.remove()});$$('.jc',keep).slice(3).forEach(c=>c.closest('.w-dyn-item,[role=listitem]')?.remove());$$('.rv',keep).forEach(e=>e.classList.add('in'))}
+  const body=$('#pBody .w-richtext')||$('#pBody');if(!body)return;
+  const slugify=x=>x.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+  const hs=$$('h2',body);hs.forEach(h=>{if(!h.id)h.id='s-'+slugify(h.textContent)});
+  const toc=$('#toc');if(toc){if(hs.length>2){toc.innerHTML='<p>In this article</p>'+hs.map(h=>`<button type="button" data-to="${h.id}">${esc(h.textContent)}</button>`).join('');$$('button',toc).forEach(b=>b.addEventListener('click',()=>scrollToEl(document.getElementById(b.dataset.to),-100)))}else toc.replaceWith(document.createElement('div'))}
+  /* a pull quote from her own words in the middle of the piece, and the handbook offer further down */
+  const paras=$$(':scope > p',body);if(paras.length>4){
+    const mid=paras.slice(Math.floor(paras.length*.3),Math.ceil(paras.length*.75));
+    for(const p of mid){const ss=p.textContent.match(/[^.!?]+[.!?]/g)||[];const c=ss.map(x=>x.trim()).filter(x=>x.length>55&&x.length<150).sort((a,b)=>b.length-a.length)[0];if(c){const q=document.createElement('blockquote');q.className='pq';q.innerHTML='<p>'+esc(c)+'</p>';p.after(q);break}}
+    const at=paras[Math.floor(paras.length*.62)];const a=document.createElement('aside');a.className='ahb';a.innerHTML=`<img class="seal-i" src="${($('.ft-seal,.cv-seal')||{}).src||''}" alt=""><div><small>Free for engaged couples</small><h3>The Wedding <em>Handbook</em></h3></div><button type="button" class="btn" data-pop>Send it to me</button>`;at.after(a)}
+  const r=$('#rprog'),art=$('#artBody');
+  addEventListener('scroll',()=>requestAnimationFrame(()=>{if(!r||!art)return;const b=art.getBoundingClientRect(),p=Math.min(1,Math.max(0,(innerHeight*.35-b.top)/b.height));r.classList.toggle('on',p>0&&p<1);r.firstElementChild.style.transform=`scaleX(${p})`;
+    let cur=null;hs.forEach(h=>{if(h.getBoundingClientRect().top<innerHeight*.4)cur=h.id});$$('#toc button').forEach(x=>x.classList.toggle('on',x.dataset.to===cur))}),{passive:true})})();
+
 /* ---------- accordions (FAQs) ---------- */
 $$('.acc').forEach(acc=>{$$('.qa',acc).forEach(qa=>{const q=$('.q',qa),an=$('.ans',qa);if(!q||!an)return;q.setAttribute('aria-expanded','false');
   q.addEventListener('click',()=>{const open=!qa.classList.contains('open');
