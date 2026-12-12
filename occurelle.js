@@ -9,6 +9,13 @@ const BASE=(document.currentScript&&document.currentScript.src||'').replace(/[^/
 const page=($('[data-page]')||{dataset:{}}).dataset.page||'';
 const H=document.documentElement;
 
+/* Webflow has no native button element, so buttons are built as links marked data-btn
+   and swapped for real buttons here, before anything binds to them. */
+$$('a[data-btn]').forEach(a=>{const b=document.createElement('button');
+  for(const at of [...a.attributes])if(!/^(href|data-btn|target|rel)$/.test(at.name))b.setAttribute(at.name,at.value);
+  if(!b.getAttribute('type'))b.type='button';b.classList.remove('w-inline-block');
+  while(a.firstChild)b.appendChild(a.firstChild);a.replaceWith(b)});
+
 /* ---------- header ---------- */
 const hd=$('#hd');let lastY=0;
 function hdState(){if(!hd)return;const y=scrollY,hero=$('.hero'),top=hero?hero.offsetHeight-100:$('.ed-hero')?60:-1;

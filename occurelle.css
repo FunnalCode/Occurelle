@@ -1499,3 +1499,6 @@ img.seal-i{display:block;height:auto}
 .hero-m .hm-m{display:none}
 @media (max-width:700px){.hero-m .hm-d{display:none}.hero-m .hm-m{display:block}}
 .acc .qa .ans{padding:0!important;max-width:none}
+
+/* Webflow build: inline styles moved here */
+.ft-ed{text-decoration:none}.ft-ed .btn.ghost{color:var(--paper)}.ft li.ft-cr{margin-top:10px}
