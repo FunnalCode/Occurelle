@@ -109,7 +109,7 @@ function initSig(box){if(!box||box.dataset.si)return;box.dataset.si=1;let cv=$('
 $$('[data-sig]').forEach(initSig);
 
 /* ---------- figures count up once ---------- */
-$$('[data-count]').forEach(b=>{const n=+b.dataset.count;if(!n)return;b.textContent='0';new IntersectionObserver((es,o)=>{if(!es[0].isIntersecting)return;o.disconnect();const t0=performance.now();(function f(t){const p=Math.min(1,(t-t0)/1400),e=1-Math.pow(1-p,3);b.textContent=Math.round(n*e);if(p<1)requestAnimationFrame(f)})(t0)},{threshold:.8}).observe(b)});
+$$('[data-count]').forEach(b=>{const n=+b.dataset.count;if(!n)return;if(reduceM||!('IntersectionObserver' in window)){b.textContent=n;return}b.textContent='0';new IntersectionObserver((es,o)=>{if(!es[0].isIntersecting)return;o.disconnect();const t0=performance.now();(function f(t){const p=Math.min(1,(t-t0)/1400),e=1-Math.pow(1-p,3);b.textContent=Math.round(n*e);if(p<1)requestAnimationFrame(f)})(t0)},{threshold:.8}).observe(b)});
 
 /* ---------- hero: a quiet line from a real review, rotating when there are more ---------- */
 safe(function(){const q=$('#heroQ');if(!q)return;const a=$$('.hq',q);if(!a.length){q.remove();return}a.forEach((x,i)=>x.classList.toggle('on',!i));
@@ -246,9 +246,9 @@ function dnote(){const n=$('#dnote');if(!n)return;
   else if(mo===null)n.textContent=/later/.test(Q.year)?'Plenty of time to plan calmly.':"Add a season or date and I'll tell you roughly how long you have.";
   else n.textContent=mo<=2?"That's soon. Let's talk quickly.":mo<7?`About ${mo} months away. Let's talk soon.`:mo<13?`About ${mo} months away. A lovely amount of time.`:`About ${mo} months away. Plenty of time to plan calmly.`;
   n.classList.add('on')}
-function guests(){const g=Q.guests;$('#gNum').textContent=g;$('#gLbl').textContent=g<=12?'just us, nearly':g<=50?'intimate':g<=120?'classic':'grand';$('#qGuests').style.setProperty('--p',((g-2)/248*100)+'%')}
+function guests(){const g=Q.guests,n=$('#gNum');n.textContent=g>=250?'250+':g;n.classList.toggle('unset',!Q.gs);$('#gLbl').textContent=!Q.gs?'slide to set, or skip if you are not sure':g<=12?'just us, nearly':g<=50?'intimate':g<=120?'classic':'grand';$('#qGuests').style.setProperty('--p',((g-2)/248*100)+'%')}
 const whenTxt=()=>Q.date?new Date(Q.date+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'}):[Q.season,Q.year].filter(Boolean).join(' ');
-const BRIEF=[['Celebrating',()=>({wedding:'A wedding',destination:'A destination wedding',elopement:'An elopement',unsure:'Something wonderful'})[Q.type]],['When',whenTxt],['Where',()=>Q.where?(Q.venue?Q.venue+', ':'')+Q.where:''],['Guests',()=>Q.gs?'About '+Q.guests:''],['Stage',()=>(STAGES.find(s=>s[0]===Q.stage)||[])[1]],['Feeling',()=>Q.moods.join(', ')],['Service',()=>step>=7?SV[Q.manual||Q.svc||recommend()][0]:'']];
+const BRIEF=[['Celebrating',()=>({wedding:'A wedding',destination:'A destination wedding',elopement:'An elopement',unsure:'Something wonderful'})[Q.type]],['When',whenTxt],['Where',()=>Q.where?(Q.venue?Q.venue+', ':'')+Q.where:''],['Guests',()=>Q.gs?(Q.guests>=250?'250+':'About '+Q.guests):step>3?'Not sure yet':''],['Stage',()=>(STAGES.find(s=>s[0]===Q.stage)||[])[1]],['Feeling',()=>Q.moods.join(', ')],['Service',()=>step>=7?SV[Q.manual||Q.svc||recommend()][0]:'']];
 function brief(){const L=$('#briefList');if(!L)return;const prev=L.dataset.v?JSON.parse(L.dataset.v):{},now={};
   L.innerHTML=BRIEF.map(([l,f])=>{const v=f()||'';now[l]=v;return`<div class="r"><dt>${l}</dt><dd class="${v?'':'e'}${v&&v!==prev[l]?' new':''}">${v?esc(v):'<i></i>'}</dd></div>`}).join('');L.dataset.v=JSON.stringify(now);
   const nm=[Q.name,Q.partner].filter(Boolean).join(' & '),t=$('#briefTitle'),nv=nm||'You & yours';if(t&&t.textContent!==nv){t.textContent=nv;t.classList.remove('new');void t.offsetWidth;t.classList.add('new')}
@@ -268,7 +268,7 @@ function valid(){if(step===1&&Q.date){const d=new Date(Q.date+'T12:00:00'),t=new
 /* hand the answers to the Webflow form so Rosie receives them as a form submission */
 const put=(name,val)=>{const el=qForm&&qForm.querySelector(`[name="${name}"]`);if(el)el.value=val||''};
 async function send(){if(busy)return;const nx=$('#qNext'),er=$('.q-err',qs);if(er)er.remove();if(!qForm){sendFail();return}busy=true;const svc=SV[Q.svc]?SV[Q.svc][0]:'';
-  put('Celebrating',BRIEF[0][1]());put('When',whenTxt());put('Where',Q.where);put('Venue',Q.venue);put('Guests',Q.gs?String(Q.guests):'Not given');put('Planning stage',(STAGES.find(s=>s[0]===Q.stage)||[])[1]);
+  put('Celebrating',BRIEF[0][1]());put('When',whenTxt());put('Where',Q.where);put('Venue',Q.venue);put('Guests',Q.gs?(Q.guests>=250?'250+':String(Q.guests)):'Not sure yet');put('Planning stage',(STAGES.find(s=>s[0]===Q.stage)||[])[1]);
   put('Feeling',Q.moods.join(', '));put('Priorities',Q.pri.join(', '));put('Service',svc+(Q.manual?' (their choice)':' (suggested)'));put('Name',Q.name);put('Partner',Q.partner);put('Email',Q.email);put('Phone',Q.phone);put('Heard about',Q.heard);put('Message',Q.msg);
   nx.disabled=true;nx.textContent='Sending';const ok=await wfSend(qForm);busy=false;nx.disabled=false;if(ok)finish();else sendFail()}
 function sendFail(){const nx=$('#qNext');nx.innerHTML='Try again '+AR;const st=$('.qstep',qs);if(!st)return;const e=document.createElement('p');e.className='q-err';e.setAttribute('role','alert');e.tabIndex=-1;e.innerHTML=FALLBACK+' with your date and venue.';st.appendChild(e);e.focus()}
@@ -286,6 +286,7 @@ qs.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.svc){Q.manual=b.dataset.svc===recommend()?'':b.dataset.svc;show(7)}
   if(b.hasAttribute('data-reset-svc')){Q.manual='';show(7)}});
 qs.addEventListener('input',e=>{if(e.target.id==='qGuests'){Q.guests=+e.target.value;Q.gs=1;guests();brief()}});
+['pointerdown','keydown'].forEach(t=>qs.addEventListener(t,e=>{if(e.target.id==='qGuests'&&!Q.gs){Q.gs=1;guests();brief()}}));
 document.addEventListener('click',e=>{if(!e.target.closest('#qAgain'))return;Object.assign(Q,QD());$('.qz-wrap').classList.remove('sealed');$('#qnav').style.display='';$('#briefList').dataset.v='';show(0);qScroll()});
 show(0)});
 
@@ -315,18 +316,18 @@ tr.addEventListener('click',e=>{if(mv>6){e.preventDefault();e.stopPropagation();
 const body=$('#eBody');if(!body)return;const wrap=body.closest('.w-form')||body.closest('form')||body.parentElement,form=wrap.tagName==='FORM'?wrap:$('form',wrap);wfGuard(form);let busy=false,adv=0;
 const ROLES=[['Photographer',1],['Videographer',1],['Content creator',1],['Florist'],['Stylist or prop hire'],['Hair and make-up'],['Bridal designer or boutique'],['Stationery'],['Cake and desserts'],['Venue'],['Something else']];
 const E={role:'',shoot:'',ig:'',web:'',name:'',biz:'',email:'',msg:''};let es=0;
-const shootLabel=s=>`${fmt(s.d).day} ${fmt(s.d).mon}, ${s.venue}${isFull(s)?' (waitlist)':''}`;
+const shootLabel=s=>`${s.d.getDate()} ${fmt(s.d).mon} ${s.d.getFullYear()}, ${s.venue}${isFull(s)?' (waitlist)':''}`;
 const creative=()=>!!(ROLES.find(r=>r[0]===E.role)||[])[1];
 const ESTEPS=[
   ()=>`<h2>What do you <em>do?</em></h2><p class="hint">Photographers and content creators book a place. Everyone else, let's collaborate.</p><div class="chips">${ROLES.map(r=>`<button type="button" class="chip" data-e="role" data-v="${esc(r[0])}" aria-pressed="${E.role===r[0]}">${esc(r[0])}</button>`).join('')}</div>`,
-  ()=>`<h2>Which <em>shoot?</em></h2><p class="hint">${creative()?'Choose the date you would like to book.':'Choose the one you would love to be part of.'}</p><div class="opts">${upcoming.map(s=>`<button type="button" class="opt" data-e="shoot" data-v="${esc(shootLabel(s))}" aria-pressed="${E.shoot===shootLabel(s)}"><b>${esc(s.venue)}</b>${esc(fmt(s.d).full)}${isFull(s)?' · Fully booked, join the waitlist':''}</button>`).join('')}<button type="button" class="opt" data-e="shoot" data-v="Any future shoot" aria-pressed="${E.shoot==='Any future shoot'}"><b>Any future shoot</b>Keep me in mind for what's next</button></div>`,
+  ()=>`<h2>Which <em>shoot?</em></h2><p class="hint">${creative()?'Choose the date you would like a place on.':'Choose the one you would love to be part of.'}</p><div class="opts">${upcoming.map(s=>`<button type="button" class="opt" data-e="shoot" data-v="${esc(shootLabel(s))}" aria-pressed="${E.shoot===shootLabel(s)}"><b>${esc(s.venue)}</b>${esc(fmt(s.d).full)}${isFull(s)?' · Fully booked, join the waitlist':''}</button>`).join('')}<button type="button" class="opt" data-e="shoot" data-v="Any future shoot" aria-pressed="${E.shoot==='Any future shoot'}"><b>Any future shoot</b>Keep me in mind for what's next</button></div>`,
   ()=>`<h2>Where can I see your <em>work?</em></h2><p class="hint">Instagram is perfect. A website too, if you have one.</p><div class="fld"><label for="eIg">Instagram</label><input id="eIg" placeholder="@yourstudio" value="${esc(E.ig)}"></div><div class="fld"><label for="eWeb">Website (optional)</label><input id="eWeb" type="url" placeholder="yourstudio.co.uk" value="${esc(E.web)}"></div>`,
   ()=>`<h2>And <em>you?</em></h2><p class="hint">I'll reply with the concept and next steps.</p><div class="two"><div class="fld" id="eNameF"><label for="eName">Your name</label><input id="eName" autocomplete="name" value="${esc(E.name)}"><span class="em">Please add your name.</span></div><div class="fld"><label for="eBiz">Business name</label><input id="eBiz" autocomplete="organization" value="${esc(E.biz)}"></div></div><div class="fld" id="eEmailF"><label for="eEmail">Email</label><input id="eEmail" type="email" autocomplete="email" value="${esc(E.email)}"><span class="em">Please enter a valid email address.</span></div><div class="fld"><label for="eMsg">Anything you'd love to bring? (optional)</label><textarea id="eMsg">${esc(E.msg)}</textarea></div><p class="pv-note">I'll use these details to reply and organise the shoot. <a href="/privacy-policy">Privacy policy</a></p>`];
 function eCard(){const rows=[['Role',E.role],['Shoot',E.shoot],['Work',[E.ig,E.web].filter(Boolean).join(' · ')],['Contact',E.email]];const L=$('#eList'),prev=L.dataset.v?JSON.parse(L.dataset.v):{},now={};
   L.innerHTML=rows.map(([l,v])=>{now[l]=v||'';return`<div class="r"><dt>${l}</dt><dd class="${v?'':'e'}${v&&v!==prev[l]?' new':''}">${v?esc(v):'<i></i>'}</dd></div>`}).join('');L.dataset.v=JSON.stringify(now);
   const tt=$('#eTitle'),st=$('#eStep'),br=$('#eBar');if(tt)tt.textContent=E.biz||E.name||'Your studio';if(st)st.textContent=String(Math.min(es+1,4)).padStart(2,'0')+' / 04';if(br)br.style.width=(es/4*100)+'%'}
 function eReset(){Object.assign(E,{role:'',shoot:'',ig:'',web:'',name:'',biz:'',email:'',msg:''});$('.ed-collab').classList.remove('sealed');$('#eNav').style.display='';$('.ef-top').style.visibility='';$('#eList').dataset.v=''}
-function eShow(n,back){clearTimeout(adv);es=n;body.innerHTML=`<div class="qstep ${back?'back':''}">${ESTEPS[n]()}</div>`;$('#eBack').style.visibility=n?'visible':'hidden';$('#eNext').innerHTML=(n===3?(creative()?'Request my place':'Send'):'Continue')+' '+AR;eCard()}
+function eShow(n,back){clearTimeout(adv);es=n;body.innerHTML=`<div class="qstep ${back?'back':''}">${ESTEPS[n]()}</div>`;$('#eBack').style.visibility=n?'visible':'hidden';$('#eNext').innerHTML=(n===3?(creative()?'Request a place':'Send'):'Continue')+' '+AR;eCard()}
 function eRead(){const v=id=>($('#'+id)||{}).value;if($('#eIg')){E.ig=v('eIg').trim();E.web=v('eWeb').trim()}if($('#eName')){E.name=v('eName').trim();E.biz=v('eBiz').trim();E.email=v('eEmail').trim();E.msg=v('eMsg')}}
 function eValid(){const need={0:'role',1:'shoot'}[es];if(need&&!E[need]){const h=$('.hint',body);h.textContent='Choose one to continue.';h.style.color='var(--champ)';return false}
   if(es===3){$('#eNameF').classList.toggle('err',!E.name);$('#eEmailF').classList.toggle('err',!okEmail(E.email));return !!E.name&&okEmail(E.email)}return true}
@@ -371,7 +372,8 @@ safe(function(){const em=$('#pEmail');if(!em)return;const f=em.closest('form'),f
 safe(function(){const ck=$('#ckb');if(!ck)return;const GA_ID=(window.OCC&&OCC.gaId)||'';let choice=null;try{choice=localStorage.getItem('occ-consent')}catch(e){}
   const loadGA=()=>{if(!/^G-[A-Z0-9]+$/.test(GA_ID)||/X{4}/.test(GA_ID))return;window['ga-disable-'+GA_ID]=false;if(window.gtag)return;const sc=document.createElement('script');sc.async=true;sc.src='https://www.googletagmanager.com/gtag/js?id='+GA_ID;document.head.appendChild(sc);
     window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};gtag('js',new Date());gtag('config',GA_ID,{allow_google_signals:false,allow_ad_personalization_signals:false})};
-  const show=()=>{ck.hidden=false;requestAnimationFrame(()=>{H.style.setProperty('--ckh',ck.offsetHeight+'px');document.body.classList.add('ck-on');ck.classList.add('on')})},hide=()=>{ck.classList.remove('on');document.body.classList.remove('ck-on');setTimeout(()=>{ck.hidden=true},500)};
+  let ht=0;if(!ck.classList.contains('on'))ck.hidden=true;
+  const show=()=>{clearTimeout(ht);ck.hidden=false;requestAnimationFrame(()=>{H.style.setProperty('--ckh',ck.offsetHeight+'px');document.body.classList.add('ck-on');ck.classList.add('on')})},hide=()=>{ck.classList.remove('on');document.body.classList.remove('ck-on');clearTimeout(ht);ht=setTimeout(()=>{if(!ck.classList.contains('on'))ck.hidden=true},500)};
   if(choice==='yes')loadGA();else if(!choice)setTimeout(show,1400);
   document.addEventListener('click',e=>{const b=e.target.closest('[data-ck]');if(b){const v=b.dataset.ck;try{localStorage.setItem('occ-consent',v)}catch(_){}
       if(v==='yes')loadGA();else{if(GA_ID)window['ga-disable-'+GA_ID]=true;if(window.gtag)gtag('consent','update',{analytics_storage:'denied'});document.cookie.split(';').forEach(c=>{const n=c.split('=')[0].trim();if(n.startsWith('_ga'))document.cookie=n+'=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/;domain=.'+location.hostname.replace(/^www\./,'')})}hide();return}

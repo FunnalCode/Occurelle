@@ -1669,3 +1669,10 @@ html:not([data-theme=evening]) [data-page=editorial] .efun .opt[aria-pressed=tru
 html:not([data-theme=evening]) [data-page=editorial] .efun .fld :is(input,textarea){background:transparent;border-bottom-color:var(--line);color:var(--ink)}
 html:not([data-theme=evening]) [data-page=editorial] .efun .fld input::placeholder{color:var(--mute)}
 html:not([data-theme=evening]) [data-page=editorial] .efun .q-err{color:#a8322e}
+
+/* ===== audit 14 Dec ===== */
+/* cookie panel: never catches taps unless it is actually showing */
+.ckb:not(.on){pointer-events:none;visibility:hidden;transition:transform .7s var(--ease),opacity .5s,visibility 0s linear .5s}
+.ckb.on{visibility:visible;transition:transform .7s var(--ease),opacity .5s}
+.ckb[hidden]{display:none!important}
+#gNum{transition:opacity .4s}#gNum.unset{opacity:.35}
