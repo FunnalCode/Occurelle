@@ -1588,3 +1588,69 @@ body:has(.menu.open) .fab{transform:translate(-50%,160%)!important}
 .gal-x{z-index:3}
 /* For creatives: keep the logo visible over the dark hero (the home page hides it behind the big wordmark) */
 body:has(.ed-hero) .hd.clear .brand{opacity:1;transform:none;pointer-events:auto}
+
+/* ===== round 4 ===== */
+/* hero: buttons sit at the right end of the hairline now the quote has gone */
+@media (min-width:641px){.hero-bot{grid-template-columns:minmax(0,1fr) auto}.hero-bot .r{justify-self:end}}
+
+/* planning cards: price line always level, however long the title */
+.ways-track{align-items:stretch}
+.way{display:flex;flex-direction:column}
+.way-b{flex:1;display:flex;flex-direction:column}
+.way h3{text-wrap:balance}
+.way-p{margin-top:auto}
+
+/* kind words: press names centred */
+.revs .platforms{justify-content:center;text-align:center}
+
+/* step 04: calendar with a small heart */
+.steps li:nth-child(4){--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none' stroke='%23000' stroke-width='1.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='5' y='7' width='22' height='20' rx='1'/%3E%3Cpath d='M5 12h22M11 4v5M21 4v5'/%3E%3Cpath d='M16 23.6c0 0-4.3-2.6-4.3-5.3 0-1.4 1-2.3 2.1-2.3 1 0 1.8.6 2.2 1.4.4-.8 1.2-1.4 2.2-1.4 1.1 0 2.1.9 2.1 2.3 0 2.7-4.3 5.3-4.3 5.3z'/%3E%3C/svg%3E")}
+
+/* footer: For creatives as its own small button */
+.ft li.ft-cr{margin-top:18px}
+.ft li.ft-cr a{display:inline-flex;align-items:center;gap:10px;min-height:40px;padding:0 18px;border:1px solid var(--lineI);border-radius:999px;text-decoration:none;font:400 10.5px/1 var(--text);letter-spacing:.2em;text-transform:uppercase;color:var(--champ);transition:background .4s var(--ease),color .4s var(--ease),border-color .4s}
+.ft li.ft-cr a::after{content:"";width:16px;height:1px;background:currentColor;box-shadow:none;transition:width .4s var(--ease)}
+@media (hover:hover){.ft li.ft-cr a:hover{background:var(--paper);border-color:var(--paper);color:var(--ink0)}.ft li.ft-cr a:hover::after{width:22px}}
+
+/* journal: a small dot instead of the dash between category and reading time */
+.jk b::after{width:3px;height:3px;border-radius:50%;margin-left:12px;vertical-align:2px;opacity:.7}
+
+/* touch screens: no stuck hover colours on outline buttons */
+@media (hover:none){
+  .btn.ghost:hover,.btn.ghost.ink:hover,html[data-theme=evening] .btn.ghost:hover{color:inherit}
+  .ft-ed:hover .btn.ghost,.ft-ed .btn.ghost:hover{color:var(--paper)!important}
+  .hd.clear .btn:hover{color:var(--paper)}
+}
+
+/* ===== For creatives: follows day and evening mode ===== */
+[data-page=editorial]{transition:background-color .6s var(--ease),color .6s var(--ease)}
+/* hero image framed, not melted into the page */
+@media (min-width:1081px){
+  .ed-hero{grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);align-items:stretch}
+  .ed-r{margin:112px var(--pad) 76px 0;border-radius:2px;background:var(--bg2)}
+  .ed-r::after{background:linear-gradient(180deg,transparent 62%,rgba(20,16,17,.28))}
+}
+@media (max-width:1080px){
+  .ed-r::after{background:linear-gradient(0deg,var(--bg),transparent 38%)}
+}
+html[data-theme=evening] [data-page=editorial]{background:var(--night)}
+html:not([data-theme=evening]) [data-page=editorial]{background:var(--bg);color:var(--ink)}
+html:not([data-theme=evening]) [data-page=editorial] :is(.ed-l p,.ed-pts p,.dates-h p,.shoot .pl,.shoot .st,.ed-collab p:not(.inv-k):not(.inv-of):not(.inv-sent),.dk .fld label,.ed-back,.shc .pl,.shc .st,.ed-note){color:var(--ink2)}
+html:not([data-theme=evening]) [data-page=editorial] :is(.ed-pts,.shoots,.shoot,.ed-back,.sh-f){border-color:var(--line)}
+html:not([data-theme=evening]) [data-page=editorial] :is(.ed-l .lbl,.lbl.champ,.ed-pts b,.shoot .d small,.sh-d span,.inv-sent){color:var(--oxt)}
+html:not([data-theme=evening]) [data-page=editorial] :is(.ed-r,.shc .ph,.shoot .ph){background:var(--bg2)}
+html:not([data-theme=evening]) [data-page=editorial] .shc .link{color:var(--ink)}
+html:not([data-theme=evening]) [data-page=editorial] .ed-arr button{border-color:var(--line);color:var(--ink)}
+html:not([data-theme=evening]) [data-page=editorial] .ed-arr button:hover{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+html:not([data-theme=evening]) [data-page=editorial] .dk .fld :is(input,select,textarea){background:var(--card);border-color:var(--line);color:var(--ink)}
+html:not([data-theme=evening]) [data-page=editorial] .dk .fld :is(input,select,textarea):focus{border-color:var(--oxt)}
+html:not([data-theme=evening]) [data-page=editorial] .ed-inv{box-shadow:0 0 0 1px var(--line),0 30px 60px -30px rgba(40,20,20,.25)}
+/* header over the light hero */
+html:not([data-theme=evening]) body:has(.ed-hero) .hd.clear{color:var(--ink)}
+html:not([data-theme=evening]) body:has(.ed-hero) .hd.clear .btn{color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+html:not([data-theme=evening]) body:has(.ed-hero) .hd.clear .btn::before{background:var(--ink)}
+@media (hover:hover){html:not([data-theme=evening]) body:has(.ed-hero) .hd.clear .btn:hover{color:var(--bg)}}
+.fab{touch-action:manipulation;-webkit-tap-highlight-color:transparent;will-change:transform}
+/* For creatives: closing line keeps the page margins */
+.ed-back{--edl:var(--lineI);padding:34px var(--pad);border-top:0;background:linear-gradient(var(--edl),var(--edl)) center top/calc(100% - 2*var(--pad)) 1px no-repeat}
+html:not([data-theme=evening]) [data-page=editorial] .ed-back{--edl:var(--line)}

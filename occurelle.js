@@ -73,6 +73,9 @@ function parallax(){if(reduceM||innerWidth<700)return;const vh=innerHeight;$$('[
 const fab=$('#fab');
 function fabState(){if(!fab)return;const hero=$('.hero'),cl=$('.close'),stop=cl?cl.getBoundingClientRect().top<innerHeight:false;fab.classList.toggle('on',!!hero&&scrollY>hero.offsetHeight*.8&&!stop)}
 
+/* floating button: a clean tap always goes through on phones */
+safe(function(){if(!fab)return;let sx=0,sy=0,t=0;fab.addEventListener('touchstart',e=>{const p=e.touches[0];sx=p.clientX;sy=p.clientY;t=Date.now()},{passive:true});fab.addEventListener('touchend',e=>{const p=e.changedTouches[0];if(Math.abs(p.clientX-sx)<14&&Math.abs(p.clientY-sy)<14&&Date.now()-t<800){e.preventDefault();fab.click()}})});
+
 /* ---------- Day / Evening ---------- */
 safe(function(){const mq=matchMedia('(prefers-color-scheme: dark)'),meta=$('meta[name=theme-color]');
   const label=()=>{const ev=H.dataset.theme==='evening';$$('[data-theme-toggle]').forEach(b=>{if(b.classList.contains('tgl-t'))b.textContent=ev?'Day mode':'Evening mode';b.setAttribute('aria-label',ev?'Switch to day mode':'Switch to evening mode')});if(meta)meta.content=ev?'#151112':'#faf8f4'};
