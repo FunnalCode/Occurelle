@@ -1676,3 +1676,5 @@ html:not([data-theme=evening]) [data-page=editorial] .efun .q-err{color:#a8322e}
 .ckb.on{visibility:visible;transition:transform .7s var(--ease),opacity .5s}
 .ckb[hidden]{display:none!important}
 #gNum{transition:opacity .4s}#gNum.unset{opacity:.35}
+/* phone header: icons sit flush with the right margin */
+@media (max-width:1080px){.hd-r{grid-column:2/-1;justify-self:end}}
