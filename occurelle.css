@@ -1729,3 +1729,10 @@ html:not([data-theme=evening]) [data-page=editorial] .r5c p:not(.lbl){color:var(
 
 @media (prefers-reduced-motion:reduce){.steps li>b::after{transform:none;opacity:1}}
 .r5c .lbl{justify-content:center}
+
+/* footer badges: LGBTQ+ friendly, The Wed Collective, Hitched. Toned to the footer, no colour */
+.ft-badges{display:flex;align-items:center;gap:clamp(22px,3vw,40px);flex-wrap:wrap;padding:26px 0 6px;border-top:1px solid rgba(250,248,244,.14)}
+.ft-badges img{display:block;height:58px;width:auto;max-width:96px;object-fit:contain;filter:grayscale(1) contrast(1.15);mix-blend-mode:screen;opacity:.62;transition:opacity .4s}
+.ft-badges img.ftb-inv{filter:grayscale(1) invert(1) contrast(1.2)}
+.ft-badges img:hover{opacity:.9}
+@media (max-width:760px){.ft-badges{justify-content:center;gap:24px}.ft-badges img{height:50px}}
