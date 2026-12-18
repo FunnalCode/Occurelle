@@ -82,8 +82,10 @@ safe(function(){const mq=matchMedia('(prefers-color-scheme: dark)'),meta=$('meta
   const apply=t=>{H.dataset.theme=t;label()};
   /* Dusk reveal: the new mode spreads out from the switch with a soft, feathered edge.
      Falls back to a colour fade where view transitions are unsupported, and to an instant swap for reduced motion. */
-  const set=(t,anim,from)=>{
-    if(!anim||reduceM)return apply(t);
+  let want=null;
+  const set=(t,anim,from)=>{want=t;
+    if(!anim||reduceM||document.hidden)return apply(t);
+    setTimeout(()=>{if(want===t&&H.dataset.theme!==t)apply(t)},1600);
     if(document.startViewTransition&&window.CSS&&CSS.registerProperty!==undefined){
       const w=innerWidth,h=innerHeight,r=from?from.getBoundingClientRect():null;
       const x=r&&r.width?r.left+r.width/2:w/2,y=r&&r.height?r.top+r.height/2:h/2;
@@ -93,7 +95,7 @@ safe(function(){const mq=matchMedia('(prefers-color-scheme: dark)'),meta=$('meta
       const vt=document.startViewTransition(()=>apply(t));
       vt.finished.finally(()=>H.classList.remove('vt-dusk'));return}
     H.classList.add('theme-anim');setTimeout(()=>H.classList.remove('theme-anim'),800);apply(t)};
-  document.addEventListener('click',e=>{const b=e.target.closest('[data-theme-toggle]');if(!b)return;const t=H.dataset.theme==='evening'?'day':'evening';try{localStorage.setItem('occ-theme',t)}catch(_){}set(t,true,b)});
+  document.addEventListener('click',e=>{const b=e.target.closest('[data-theme-toggle]');if(!b)return;const t=(want||H.dataset.theme)==='evening'?'day':'evening';try{localStorage.setItem('occ-theme',t)}catch(_){}set(t,true,b)});
   mq.addEventListener&&mq.addEventListener('change',e=>{let s=null;try{s=localStorage.getItem('occ-theme')}catch(_){}if(!s)set(e.matches?'evening':'day',true)});
   label()});
 
@@ -166,7 +168,7 @@ $$('.t2-incl').forEach(t=>{const b=$('.t2-sum',t);if(!b)return;b.addEventListene
 
 /* ---------- journal: list page and posts, built from the CMS cards ---------- */
 const fmtDate=d=>{const t=new Date(d);return isNaN(t)?d:t.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})};
-const fillCard=c=>{if(c.dataset.slug)c.href='/journal/'+c.dataset.slug;const cat=$('.jc-cat',c),mn=$('.jc-min',c);if(cat)cat.textContent=c.dataset.cat||'';if(mn)mn.textContent=c.dataset.min||'3';return c};
+const fillCard=c=>{if(c.dataset.slug)c.href='/journal/'+c.dataset.slug;const cat=$('.jc-cat',c),mn=$('.jc-min',c);if(cat)cat.textContent=c.dataset.cat||'';if(mn)mn.textContent=c.dataset.min||'3';const dd=$('.jc-d',c);if(dd&&c.dataset.date)dd.textContent=fmtDate(c.dataset.date);return c};
 safe(function(){const src=$('#jSrc');if(!src)return;
   const cards=$$('.jc',src).map(fillCard).map(c=>({el:c,cat:c.dataset.cat||'',start:!!$('.jc-start',c),x:c.dataset.x||'',date:fmtDate(c.dataset.date||''),t:($('.jc-t',c)||{}).textContent||'',img:($('img',c)||{}).src||'',min:c.dataset.min||'3',href:c.href}));
   if(!cards.length)return;let cat='All';
@@ -435,7 +437,7 @@ safe(function(){
   const h=$('h1',m)||$('h1');if(!h)return;
   const B='https://occurelle.com',url=B+location.pathname.replace(/\/$/,''),cov=$('.p-cover');
   const desc=(document.querySelector('meta[name="description"]')||{}).content||'';
-  const ds=m.dataset.date||'',dt=ds?new Date(ds):null,iso=dt&&!isNaN(dt)?dt.toISOString():undefined;
+  const ds=m.dataset.date||'',dt=ds?new Date(ds):null,p2=n=>String(n).padStart(2,'0'),iso=dt&&!isNaN(dt)?dt.getFullYear()+'-'+p2(dt.getMonth()+1)+'-'+p2(dt.getDate()):undefined;
   const art={"@type":"BlogPosting","headline":h.textContent.trim(),"description":desc,"url":url,"mainEntityOfPage":url,"inLanguage":"en-GB",
     "author":{"@type":"Person","@id":B+"/#rosie","name":"Rosie Cross","url":B+"/"},
     "publisher":{"@type":"Organization","@id":B+"/#business","name":"Occurelle","url":B+"/"}};
