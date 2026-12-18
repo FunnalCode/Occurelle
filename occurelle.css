@@ -1828,3 +1828,7 @@ html:not([data-theme=evening]) [data-page=editorial] .r5c p:not(.lbl){color:var(
 
 .ft li.ft-cr a::after{content:none!important;display:none!important}
 .ft li.ft-cr a{padding:0 22px}
+
+/* stamps never squash */
+img.seal-i{flex-shrink:0;object-fit:contain}
+.ahb img.seal-i{width:56px;height:auto;min-width:56px}
