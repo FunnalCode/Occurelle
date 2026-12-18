@@ -1825,3 +1825,6 @@ html:not([data-theme=evening]) [data-page=editorial] .r5c p:not(.lbl){color:var(
 
 .r5-head.tall{padding-top:calc(84px + clamp(40px,5vw,80px))}
 @media (max-width:900px){.r5-head.tall{padding-top:112px}}
+
+.ft li.ft-cr a::after{content:none!important;display:none!important}
+.ft li.ft-cr a{padding:0 22px}
