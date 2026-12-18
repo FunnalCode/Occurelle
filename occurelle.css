@@ -1678,3 +1678,54 @@ html:not([data-theme=evening]) [data-page=editorial] .efun .q-err{color:#a8322e}
 #gNum{transition:opacity .4s}#gNum.unset{opacity:.35}
 /* phone header: icons sit flush with the right margin */
 @media (max-width:1080px){.hd-r{grid-column:2/-1;justify-self:end}}
+
+/* =========================================================
+   Occurelle round 5: content changes only, same design frame
+   ========================================================= */
+
+/* hero: Rosie's own image in the existing full-bleed frame */
+.hero-m .hm-d{object-position:50% 38%}
+
+/* no stray quote bar from Webflow's default blockquote */
+.rev blockquote{border-left:0!important;padding:0!important}
+
+/* four steps: same layout, a little more life */
+.steps li{transition:transform .7s var(--ease)}
+.steps li>b{position:relative;display:block}
+.steps li>b::before{width:58px!important;height:58px!important;margin-bottom:22px!important;-webkit-mask:none!important;mask:none!important;background:transparent!important;border-radius:50%;box-shadow:inset 0 0 0 1px var(--line);transition:box-shadow .9s var(--ease),background-color .6s var(--ease)}
+.steps li>b::after{content:"";position:absolute;left:12px;top:12px;width:34px;height:34px;background:var(--oxt);-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat;transform:scale(.6);opacity:0;transition:transform .9s var(--ease) .2s,opacity .6s ease .2s,background-color .5s}
+.steps li.in>b::before{box-shadow:inset 0 0 0 1px var(--oxt)}
+.steps li.in>b::after{transform:none;opacity:1}
+.steps li:nth-child(2)>b::after{transition-delay:.35s}.steps li:nth-child(3)>b::after{transition-delay:.5s}.steps li:nth-child(4)>b::after{transition-delay:.65s}
+@media (hover:hover){
+  .steps li:hover{transform:translateY(-6px)}
+  .steps li:hover>b::before{background:var(--oxt)!important}
+  .steps li:hover>b::after{background:var(--paper)}
+}
+
+/* the FAQs now live on their own page */
+.r5-faqlink{display:flex;justify-content:center;align-items:center;gap:16px;flex-wrap:wrap;margin-top:clamp(56px,7vw,90px);padding-top:28px;border-top:1px solid var(--line);font-size:15px;color:var(--ink2);text-align:center}
+[data-page=faqs] .hfaq{padding-top:calc(84px + clamp(56px,8vw,120px))}
+
+/* services: local rates line */
+.r5-local{grid-column:1/-1;display:flex;justify-content:center;flex-wrap:wrap;gap:6px;margin:34px auto 0;text-align:center;font:italic 400 19px/1.4 var(--disp);color:var(--ink2)}
+.r5-local a{color:var(--oxt);text-decoration:underline;text-underline-offset:3px}
+
+/* For creatives: always open to new faces */
+.r5c{text-align:center}
+.r5c .wrap{max-width:760px}
+.r5c h2{font-size:clamp(38px,4.4vw,64px);margin:14px 0 22px}
+.r5c p:not(.lbl){color:rgba(250,248,244,.78);margin:0 auto;max-width:54ch}
+html:not([data-theme=evening]) [data-page=editorial] .r5c p:not(.lbl){color:var(--ink2)}
+.r5c.band{padding-bottom:clamp(40px,5vw,70px)}
+
+/* blog: show the whole cover, never crop it */
+.art-ph .ph,.jfeat .ph{aspect-ratio:auto!important;height:auto;background:transparent}
+.art-ph .ph img,.jfeat .ph img{position:relative!important;inset:auto;display:block;width:auto!important;max-width:100%;height:auto!important;max-height:min(82vh,900px);margin:0 auto;object-fit:contain}
+.jfeat .ph img{max-height:72vh}
+
+/* the Wedding Timeline card in the pop up (a single card, not a book) */
+.hbx-cover .cover::after{content:"";display:block;width:62%;height:56px;margin:6px auto 0;background:linear-gradient(var(--oxt),var(--oxt)) 50% 0/1px 100% no-repeat,radial-gradient(circle,var(--oxt) 2.5px,transparent 3px) 50% 4px/8px 16px repeat-y;opacity:.8}
+
+@media (prefers-reduced-motion:reduce){.steps li>b::after{transform:none;opacity:1}}
+.r5c .lbl{justify-content:center}

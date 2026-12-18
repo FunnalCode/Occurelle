@@ -171,7 +171,7 @@ safe(function(){const src=$('#jSrc');if(!src)return;
   const cards=$$('.jc',src).map(fillCard).map(c=>({el:c,cat:c.dataset.cat||'',start:!!$('.jc-start',c),x:c.dataset.x||'',date:fmtDate(c.dataset.date||''),t:($('.jc-t',c)||{}).textContent||'',img:($('img',c)||{}).src||'',min:c.dataset.min||'3',href:c.href}));
   if(!cards.length)return;let cat='All';
   const filt=$('#jFilters'),feat=$('#jFeat'),st=$('#jStart'),grid=$('#jCards');
-  const hb=()=>{const b=document.createElement('button');b.type='button';b.className='jc jhb rv';b.setAttribute('data-pop','');b.innerHTML=`<div class="jhb-in"><img class="seal-i jhb-seal" src="${($('.cl-seal,.ft-seal,.cv-seal')||{}).src||''}" alt=""><small>Free for engaged couples</small><h3>The Wedding <em>Handbook</em></h3><p>A planner's guide to the decisions that matter, in the order they matter.</p><span class="link">Send it to me</span></div>`;return b};
+  const hb=()=>{const b=document.createElement('button');b.type='button';b.className='jc jhb rv';b.setAttribute('data-pop','');b.innerHTML=`<div class="jhb-in"><img class="seal-i jhb-seal" src="${($('.cl-seal,.ft-seal,.cv-seal')||{}).src||''}" alt=""><small>Free for engaged couples</small><h3>The Wedding <em>Timeline</em></h3><p>Every step from engagement to the big day, in the order it really happens.</p><span class="link">Send it to me</span></div>`;return b};
   const render=()=>{const cats=['All',...new Set(cards.map(c=>c.cat).filter(Boolean))];
     filt.innerHTML=cats.map(c=>`<button type="button" aria-pressed="${c===cat}" data-c="${esc(c)}">${esc(c)}<sup>${c==='All'?cards.length:cards.filter(x=>x.cat===c).length}</sup></button>`).join('');
     const list=cards.filter(c=>cat==='All'||c.cat===cat),f=list[0];
@@ -193,7 +193,7 @@ safe(function(){if(page!=='post')return;const m=$('main[data-page=post]');if(!m)
   const paras=$$(':scope > p',body);if(paras.length>4){
     const mid=paras.slice(Math.floor(paras.length*.3),Math.ceil(paras.length*.75));
     for(const p of mid){const ss=p.textContent.match(/[^.!?]+[.!?]/g)||[];const c=ss.map(x=>x.trim()).filter(x=>x.length>55&&x.length<150).sort((a,b)=>b.length-a.length)[0];if(c){const q=document.createElement('blockquote');q.className='pq';q.innerHTML='<p>'+esc(c)+'</p>';p.after(q);break}}
-    const at=paras[Math.floor(paras.length*.62)];const a=document.createElement('aside');a.className='ahb';a.innerHTML=`<img class="seal-i" src="${($('.ft-seal,.cv-seal')||{}).src||''}" alt=""><div><small>Free for engaged couples</small><h3>The Wedding <em>Handbook</em></h3></div><button type="button" class="btn" data-pop>Send it to me</button>`;at.after(a)}
+    const at=paras[Math.floor(paras.length*.62)];const a=document.createElement('aside');a.className='ahb';a.innerHTML=`<img class="seal-i" src="${($('.ft-seal,.cv-seal')||{}).src||''}" alt=""><div><small>Free for engaged couples</small><h3>The Wedding <em>Timeline</em></h3></div><button type="button" class="btn" data-pop>Send it to me</button>`;at.after(a)}
   const r=$('#rprog'),art=$('#artBody');
   addEventListener('scroll',()=>requestAnimationFrame(()=>{if(!r||!art)return;const b=art.getBoundingClientRect(),p=Math.min(1,Math.max(0,(innerHeight*.35-b.top)/b.height));r.classList.toggle('on',p>0&&p<1);r.firstElementChild.style.transform=`scaleX(${p})`;
     let cur=null;hs.forEach(h=>{if(h.getBoundingClientRect().top<innerHeight*.4)cur=h.id});$$('#toc button').forEach(x=>x.classList.toggle('on',x.dataset.to===cur))}),{passive:true})});
