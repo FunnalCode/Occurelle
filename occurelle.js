@@ -385,4 +385,48 @@ $$('[data-year]').forEach(y=>y.textContent=new Date().getFullYear());
 try{if(sessionStorage.getItem('occ-intro'))H.classList.add('intro-done');else{sessionStorage.setItem('occ-intro','1');setTimeout(()=>H.classList.add('intro-done'),3400)}}catch(e){setTimeout(()=>H.classList.add('intro-done'),3400)}
 
 window.Occurelle={openPop,closePop,scrollToEl,initSig,observe};
+
+/* tall blog covers: side by side with the title, never a bad crop */
+safe(function(){
+  const tall=(img,cb)=>{const go=()=>{if(img.naturalWidth)cb(img.naturalHeight/img.naturalWidth>1.05)};if(img.complete)go();else img.addEventListener('load',go,{once:true})};
+  const h=$('header.art2'),p=$('.art-ph');
+  if(h&&p&&p.previousElementSibling===h){const im=$('img',p);if(im)tall(im,t=>{if(!t)return;const w=document.createElement('div');w.className='r5-head tall';h.before(w);w.append(h,p)})}
+  const feat=()=>{const f=$('#jFeat');if(!f)return;const im=$('img',f);if(im)tall(im,t=>f.classList.toggle('tall',t))};
+  feat();addEventListener('load',feat);setTimeout(feat,800);
+});
+/* Wedding Timeline: tick tasks off (saved on this device), add a date to see when each stage falls, print */
+safe(function(){
+  const list=$('#tlList');if(!list)return;
+  const KEY='occ-tl',DKEY='occ-tl-date',get=k=>{try{return localStorage.getItem(k)}catch(_){return null}},put=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(_){}};
+  let ticks={};try{ticks=JSON.parse(get(KEY)||'{}')||{}}catch(_){ticks={}}
+  const items=$$('.tl-tasks li');
+  items.forEach((li,i)=>{const id='t'+i;li.dataset.k=id;li.tabIndex=0;li.setAttribute('role','checkbox');const set=on=>{li.classList.toggle('on',on);li.setAttribute('aria-checked',String(on))};set(!!ticks[id]);
+    const flip=()=>{const on=!li.classList.contains('on');set(on);if(on)ticks[id]=1;else delete ticks[id];put(KEY,JSON.stringify(ticks));upd()};
+    li.addEventListener('click',flip);li.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();flip()}})});
+  const stages=$$('.tl-stage',list);
+  /* each stage's window before the day, in days: [from, to] */
+  const W=[[730,365],[365,274],[274,182],[182,56],[56,42],[14,7],[7,0]];
+  const tools=$('#tlTools');
+  if(tools){tools.innerHTML='<label for="tlDate">Your date</label><input type="date" id="tlDate"><button type="button" class="tl-pbtn">Print or save</button><div class="tl-prog" aria-live="polite"><i><b></b></i><span></span></div>';
+    $('.tl-pbtn',tools).addEventListener('click',()=>window.print())}
+  const di=$('#tlDate'),bar=tools&&$('.tl-prog b',tools),txt=tools&&$('.tl-prog span',tools);
+  const fmt=d=>d.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}),fmtM=d=>d.toLocaleDateString('en-GB',{month:'short',year:'numeric'});
+  const sub=(d,n)=>new Date(d.getTime()-n*864e5);
+  function upd(){
+    const n=items.length,c=items.filter(li=>li.classList.contains('on')).length;
+    if(bar)bar.style.width=(n?c/n*100:0)+'%';
+    const v=di&&di.value,wd=v?new Date(v+'T12:00:00'):null,today=new Date(),left=wd?Math.ceil((wd-today)/864e5):null;
+    if(txt){let s=c+' of '+n+' ticked off';if(left!=null)s=(left>0?(left>13?Math.round(left/7)+' weeks to go':left+(left===1?' day':' days')+' to go'):left===0?'It\u2019s today':'Married')+' \u00b7 '+s;txt.textContent=s}
+    stages.forEach((st,i)=>{const lis=$$('.tl-tasks li',st);st.classList.toggle('done',lis.length>0&&lis.every(l=>l.classList.contains('on')));
+      const w=$('.tl-when',st);let d=$('.tl-date',w),h=$('.tl-here',w);
+      if(!wd){d&&d.remove();h&&h.remove();st.classList.remove('now');return}
+      if(!d){d=document.createElement('span');d.className='tl-date';w.append(d)}
+      const r=W[i],a=sub(wd,r[0]),b=sub(wd,r[1]);
+      d.textContent=i===0?'By '+fmtM(b):i===6?'From '+fmt(a):(r[0]-r[1]<60?fmt(a)+' to '+fmt(b):fmtM(a)+' to '+fmtM(b));
+      const N=[[1e9,365],[365,274],[274,182],[182,56],[56,14],[14,7],[7,0]][i],now=left!=null&&left>=0&&left<N[0]&&left>=N[1];
+      st.classList.toggle('now',now);
+      if(now&&!h){h=document.createElement('span');h.className='tl-here';h.textContent='You are here';w.append(h)}else if(!now&&h)h.remove()})}
+  if(di){const sv=get(DKEY);if(sv)di.value=sv;di.addEventListener('change',()=>{put(DKEY,di.value||null);upd()})}
+  upd();
+});
 })();
