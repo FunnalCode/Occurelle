@@ -1832,3 +1832,16 @@ html:not([data-theme=evening]) [data-page=editorial] .r5c p:not(.lbl){color:var(
 /* stamps never squash */
 img.seal-i{flex-shrink:0;object-fit:contain}
 .ahb img.seal-i{width:56px;height:auto;min-width:56px}
+
+/* Journal: hold the space for the parts the script fills in, so nothing jumps as it loads */
+.jtabs{min-height:60px}
+.jfeat:empty{grid-template-columns:minmax(0,.85fr) minmax(0,1fr)}
+.jfeat:empty::before{content:"";aspect-ratio:4/5;background:#e4ddd3}
+.jstart:empty{min-height:350px}
+.jgrid:empty{min-height:100vh}
+@media (max-width:900px){
+  .jfeat:empty{grid-template-columns:1fr}
+  .jfeat:empty::after{content:"";height:298px}
+  .jstart:empty{min-height:380px}
+}
+@media (max-width:640px){.jstart:empty{min-height:519px}}

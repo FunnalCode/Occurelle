@@ -180,7 +180,7 @@ safe(function(){const src=$('#jSrc');if(!src)return;
   const render=()=>{const cats=['All',...new Set(cards.map(c=>c.cat).filter(Boolean))];
     filt.innerHTML=cats.map(c=>`<button type="button" aria-pressed="${c===cat}" data-c="${esc(c)}">${esc(c)}<sup>${c==='All'?cards.length:cards.filter(x=>x.cat===c).length}</sup></button>`).join('');
     const list=cards.filter(c=>cat==='All'||c.cat===cat),f=list[0];
-    feat.href=f.href;feat.innerHTML=`<div class="ph"><img src="${f.img}" alt=""></div><div class="jfeat-c"><p class="jk"><b>Latest</b>${esc(f.cat)} &middot; ${esc(f.date)}</p><h2>${esc(f.t)}</h2><p>${esc(f.x)}</p><span class="link">Read the story &middot; ${esc(f.min)} min</span></div>`;
+    feat.href=f.href;feat.classList.add('tall');feat.innerHTML=`<div class="ph"><img src="${f.img}" alt="" fetchpriority="high"></div><div class="jfeat-c"><p class="jk"><b>Latest</b>${esc(f.cat)} &middot; ${esc(f.date)}</p><h2>${esc(f.t)}</h2><p>${esc(f.x)}</p><span class="link">Read the story &middot; ${esc(f.min)} min</span></div>`;
     const starts=cards.filter(c=>c.start).slice(0,3);
     if(cat==='All'&&starts.length){st.hidden=false;st.innerHTML=`<div class="js-h"><p class="lbl">Just engaged?</p><h2>Start <em>here</em>.</h2></div><ol>${starts.map((c,i)=>`<li><a href="${c.href}"><b>${String(i+1).padStart(2,'0')}</b><span>${esc(c.t)}</span><span class="ar"></span></a></li>`).join('')}</ol>`}else st.hidden=true;
     grid.innerHTML='';const rest=list.slice(1).map(c=>c.el);if(cat==='All')rest.splice(Math.min(2,rest.length),0,hb());
@@ -379,7 +379,7 @@ safe(function(){const ck=$('#ckb');if(!ck)return;const GA_ID=(window.OCC&&OCC.ga
     window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};gtag('js',new Date());gtag('config',GA_ID,{allow_google_signals:false,allow_ad_personalization_signals:false})};
   let ht=0;if(!ck.classList.contains('on'))ck.hidden=true;
   const show=()=>{clearTimeout(ht);ck.hidden=false;requestAnimationFrame(()=>{H.style.setProperty('--ckh',ck.offsetHeight+'px');document.body.classList.add('ck-on');ck.classList.add('on')})},hide=()=>{ck.classList.remove('on');document.body.classList.remove('ck-on');clearTimeout(ht);ht=setTimeout(()=>{if(!ck.classList.contains('on'))ck.hidden=true},500)};
-  if(choice==='yes')loadGA();else if(!choice)setTimeout(show,1400);
+  if(choice==='yes')loadGA();else if(!choice)show();
   document.addEventListener('click',e=>{const b=e.target.closest('[data-ck]');if(b){const v=b.dataset.ck;try{localStorage.setItem('occ-consent',v)}catch(_){}
       if(v==='yes')loadGA();else{if(GA_ID)window['ga-disable-'+GA_ID]=true;if(window.gtag)gtag('consent','update',{analytics_storage:'denied'});document.cookie.split(';').forEach(c=>{const n=c.split('=')[0].trim();if(n.startsWith('_ga'))document.cookie=n+'=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/;domain=.'+location.hostname.replace(/^www\./,'')})}hide();return}
     if(e.target.closest('[data-ck-open]')){e.preventDefault();show()}})});
@@ -395,7 +395,7 @@ window.Occurelle={openPop,closePop,scrollToEl,initSig,observe};
 safe(function(){
   const tall=(img,cb)=>{const go=()=>{if(img.naturalWidth)cb(img.naturalHeight/img.naturalWidth>1.05)};if(img.complete)go();else img.addEventListener('load',go,{once:true})};
   const h=$('header.art2'),p=$('.art-ph');
-  if(h&&p&&p.previousElementSibling===h){const im=$('img',p);if(im)tall(im,t=>{if(!t)return;const w=document.createElement('div');w.className='r5-head tall';h.before(w);w.append(h,p)})}
+  if(h&&p&&p.previousElementSibling===h){const im=$('img',p);if(im){const w=document.createElement('div');w.className='r5-head tall';h.before(w);w.append(h,p);tall(im,t=>{if(!t){w.before(h,p);w.remove()}})}}
   const feat=()=>{const f=$('#jFeat');if(!f)return;const im=$('img',f);if(im)tall(im,t=>f.classList.toggle('tall',t))};
   feat();addEventListener('load',feat);setTimeout(feat,800);
 });
