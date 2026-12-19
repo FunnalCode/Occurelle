@@ -353,6 +353,10 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-book]');if
 eShow(0)});
 
 /* ---------- accordions (FAQs) ---------- */
+/* FAQs come from the CMS: each question arrives as a paragraph, so make it the accordion's button */
+$$('.acc p.q').forEach(p=>{const b=document.createElement('button');b.type='button';b.className='q';b.textContent=p.textContent.trim();const s=document.createElement('span');s.className='pm';b.appendChild(s);p.replaceWith(b)});
+/* Google's FAQ data is built from the questions on the page, so it always matches what Rosie has written */
+safe(function(){const acc=$('#homeFaq');if(!acc)return;const qs=$$('.qa',acc).map(qa=>{const q=$('.q',qa),a=$('.ans',qa);return q&&a?{'@type':'Question',name:q.textContent.trim(),acceptedAnswer:{'@type':'Answer',text:a.textContent.trim()}}:null}).filter(x=>x&&x.name&&x.acceptedAnswer.text);if(!qs.length)return;const s=document.createElement('script');s.type='application/ld+json';s.textContent=JSON.stringify({'@context':'https://schema.org','@type':'FAQPage',mainEntity:qs});document.head.appendChild(s)});
 $$('.acc').forEach(acc=>{$$('.qa',acc).forEach(qa=>{const q=$('.q',qa),an=$('.ans',qa);if(!q||!an)return;q.setAttribute('aria-expanded','false');
   q.addEventListener('click',()=>{const open=!qa.classList.contains('open');
     $$('.qa.open',acc).forEach(o=>{if(o===qa)return;const a=$('.ans',o);a.style.height=a.scrollHeight+'px';requestAnimationFrame(()=>{a.style.height='0px'});o.classList.remove('open');$('.q',o).setAttribute('aria-expanded','false')});
