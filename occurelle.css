@@ -1302,7 +1302,7 @@ html[data-theme=evening] .tgl svg{transform:rotate(180deg)}
 .prose.lg ul{padding-left:18px}
 .prose.lg b{font-weight:500;color:var(--ink)}
 .prose.lg .link{border:0;background:none;padding:0;cursor:pointer;font:inherit;color:var(--ink)}
-mark{background:color-mix(in srgb,#d9a64a 30%,transparent);color:inherit;padding:0 3px}
+mark{background:none;color:inherit;padding:0}
 
 @media (max-width:1080px){
   .ed-inv-wrap{position:relative;top:0}
