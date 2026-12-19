@@ -259,7 +259,7 @@ function brief(){const L=$('#briefList');if(!L)return;const prev=L.dataset.v?JSO
   const nm=[Q.name,Q.partner].filter(Boolean).join(' & '),t=$('#briefTitle'),nv=nm||'You & yours';if(t&&t.textContent!==nv){t.textContent=nv;t.classList.remove('new');void t.offsetWidth;t.classList.add('new')}
   const bar=$('#bar'),pg=$('#prog');if(bar)bar.style.width=Math.round(step/N*100)+'%';if(pg)pg.textContent=step<N?`Step ${step+1} of ${N}`:'Complete'}
 function qScroll(){if(innerWidth>1080)return;const t=qWrap.getBoundingClientRect().top+scrollY-90;if(Math.abs(scrollY-t)>30)scrollTo({top:t,behavior:'smooth'})}
-function show(n,back){step=n;qs.innerHTML=`<div class="qstep ${back?'back':''}">${STEPS[n]()}</div>`;
+function show(n,back){step=n;const same=!n&&$('.qstep.pre',qs);qs.innerHTML=`<div class="qstep ${back?'back':''}${same?'pre':''}">${STEPS[n]()}</div>`;
   $('#qBack').style.visibility=n?'visible':'hidden';$('#qNext').innerHTML=(n===N-1?'Send my enquiry':'Continue')+' '+AR;
   if(n===1)dnote();if(n===3)guests();brief();if(n){qScroll();const h=$('h2',qs);if(h){h.tabIndex=-1;h.focus({preventScroll:true})}}}
 function read(){const v=id=>($('#'+id)||{}).value;if($('#qVenue'))Q.venue=v('qVenue');if($('#qDate'))Q.date=v('qDate');if($('#qName')){Q.name=v('qName');Q.partner=v('qPartner');Q.email=v('qEmail').trim();Q.phone=v('qPhone');Q.heard=v('qHeard');Q.msg=v('qMsg')}}

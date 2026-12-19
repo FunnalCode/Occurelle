@@ -1845,3 +1845,5 @@ img.seal-i{flex-shrink:0;object-fit:contain}
   .jstart:empty{min-height:380px}
 }
 @media (max-width:640px){.jstart:empty{min-height:519px}}
+/* Enquire: the first question is already in the page, so it appears at once and does not fade in again */
+.qstep.pre{animation:none}
