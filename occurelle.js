@@ -354,6 +354,7 @@ eShow(0)});
 
 /* ---------- accordions (FAQs) ---------- */
 /* FAQs come from the CMS: each question arrives as a paragraph, so make it the accordion's button */
+$$('.acc .w-dyn-items').forEach(l=>{const it=[...l.children],n=x=>{const v=parseFloat(x.getAttribute('data-order'));return isNaN(v)?1e9:v};it.map((x,i)=>[x,i]).sort((a,b)=>n(a[0])-n(b[0])||a[1]-b[1]).forEach(([x])=>l.appendChild(x))});
 $$('.acc p.q').forEach(p=>{const b=document.createElement('button');b.type='button';b.className='q';b.textContent=p.textContent.trim();const s=document.createElement('span');s.className='pm';b.appendChild(s);p.replaceWith(b)});
 /* Google's FAQ data is built from the questions on the page, so it always matches what Rosie has written */
 safe(function(){const acc=$('#homeFaq');if(!acc)return;const qs=$$('.qa',acc).map(qa=>{const q=$('.q',qa),a=$('.ans',qa);return q&&a?{'@type':'Question',name:q.textContent.trim(),acceptedAnswer:{'@type':'Answer',text:a.textContent.trim()}}:null}).filter(x=>x&&x.name&&x.acceptedAnswer.text);if(!qs.length)return;const s=document.createElement('script');s.type='application/ld+json';s.textContent=JSON.stringify({'@context':'https://schema.org','@type':'FAQPage',mainEntity:qs});document.head.appendChild(s)});
