@@ -8,6 +8,9 @@ const safe=f=>{try{f()}catch(e){try{console.error('[occurelle]',e)}catch(_){}}};
 /* send a Webflow form and resolve with Webflow's own answer: true once it shows success, false on failure, offline or timeout */
 const okEmail=v=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
 function wfGuard(form){if(!form||form.__occG)return;form.__occG=1;form.addEventListener('submit',e=>{if(!form.__occSend||!window.jQuery){e.preventDefault();e.stopImmediatePropagation()}},true)}
+/* name the submission after the person, so the notification subject ({{formName}}) reads "Wedding enquiry from Sam and Charlotte". Webflow reads data-name when it sends */
+const wfTidy=v=>String(v||'').replace(/[^\p{L}\p{M}\p{N} .,'’&-]/gu,' ').replace(/&/g,'and').replace(/\s+/g,' ').trim().slice(0,40).trim();
+function wfTitle(form,...who){if(!form)return;const b=form.__occName||(form.__occName=form.getAttribute('data-name')||'Enquiry'),w=who.map(wfTidy).filter(Boolean).join(' and ');form.setAttribute('data-name',w?b+' from '+w:b)}
 function wfSend(form){return new Promise(res=>{const w=form.closest('.w-form')||form.parentElement,done=$('.w-form-done',w),fail=$('.w-form-fail',w);
   if(navigator.onLine===false)return res(false);
   [done,fail].forEach(x=>{if(x)x.style.display=''});let over=false,t=0;
@@ -272,7 +275,7 @@ const put=(name,val)=>{const el=qForm&&qForm.querySelector(`[name="${name}"]`);i
 async function send(){if(busy)return;const nx=$('#qNext'),er=$('.q-err',qs);if(er)er.remove();if(!qForm){sendFail();return}busy=true;const svc=SV[Q.svc]?SV[Q.svc][0]:'';
   put('Celebrating',BRIEF[0][1]());put('When',whenTxt());put('Where',Q.where);put('Venue',Q.venue);put('Guests',Q.gs?(Q.guests>=250?'250+':String(Q.guests)):'Not sure yet');put('Planning stage',(STAGES.find(s=>s[0]===Q.stage)||[])[1]);
   put('Feeling',Q.moods.join(', '));put('Priorities',Q.pri.join(', '));put('Service',svc+(Q.manual?' (their choice)':' (suggested)'));put('Name',Q.name);put('Partner',Q.partner);put('Email',Q.email);put('Phone',Q.phone);put('Heard about',Q.heard);put('Message',Q.msg);
-  nx.disabled=true;nx.textContent='Sending';const ok=await wfSend(qForm);busy=false;nx.disabled=false;if(ok)finish();else sendFail()}
+  nx.disabled=true;nx.textContent='Sending';wfTitle(qForm,Q.name,Q.partner);const ok=await wfSend(qForm);busy=false;nx.disabled=false;if(ok)finish();else sendFail()}
 function sendFail(){const nx=$('#qNext');nx.innerHTML='Try again '+AR;const st=$('.qstep',qs);if(!st)return;const e=document.createElement('p');e.className='q-err';e.setAttribute('role','alert');e.tabIndex=-1;e.innerHTML=FALLBACK+' with your date and venue.';st.appendChild(e);e.focus()}
 function finish(){step=N;brief();$('.qz-wrap').classList.add('sealed');
   qs.innerHTML=`<div class="qstep done"><img class="seal seal-i" src="${SEAL}" alt=""><h2>Thank you, ${esc(Q.name.split(' ')[0])}.</h2><p>Your planning brief is with me. I'll be in touch within 72 hours to arrange a complimentary consultation.</p><p>Can't wait? Book a slot in my diary now.</p><p class="done-cta"><a class="btn" href="https://calendar.app.google/i2aBpuzYPar6i8kU7" target="_blank" rel="noopener">Book a discovery call</a></p><button type="button" class="link" id="qAgain">Start a new enquiry</button></div>`;
@@ -335,7 +338,7 @@ function eValid(){const need={0:'role',1:'shoot'}[es];if(need&&!E[need]){const h
   if(es===3){$('#eNameF').classList.toggle('err',!E.name);$('#eEmailF').classList.toggle('err',!okEmail(E.email));return !!E.name&&okEmail(E.email)}return true}
 const put=(n,v)=>{const el=form&&form.querySelector(`[name="${n}"]`);if(el)el.value=v||''};
 function send(){put('Role',E.role);put('Shoot',E.shoot);put('Instagram',E.ig);put('Website',E.web);put('Name',E.name);put('Business',E.biz);put('Email',E.email);put('Message',E.msg);
-  return form?wfSend(form):Promise.resolve(false)}
+  wfTitle(form,E.name);return form?wfSend(form):Promise.resolve(false)}
 $('#eNext').addEventListener('click',async()=>{clearTimeout(adv);if(busy)return;eRead();if(!eValid())return;if(es<3){eShow(es+1);return}
   const nx=$('#eNext'),er=$('.q-err',body);if(er)er.remove();busy=true;nx.disabled=true;nx.textContent='Sending';const ok=await send();busy=false;nx.disabled=false;
   if(!ok){nx.innerHTML='Try again '+AR;const e=document.createElement('p');e.className='q-err';e.setAttribute('role','alert');e.tabIndex=-1;e.innerHTML=FALLBACK+'.';($('.qstep',body)||body).appendChild(e);e.focus();return}
